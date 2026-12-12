@@ -36,8 +36,9 @@ export function SiteFooter({ nav, contact, socialAccounts = [] }: { nav?: NavIte
       </div>
 
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-9 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
-        {/* Brand */}
+        {/* Tentang */}
         <div>
+          <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">Tentang</h2>
           <Link href="/" className="flex items-center gap-3" aria-label={`${SITE.name} - Beranda`}>
             <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl bg-white p-0.5">
               <Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={44} height={44} className="h-full w-full object-contain" />
@@ -47,8 +48,12 @@ export function SiteFooter({ nav, contact, socialAccounts = [] }: { nav?: NavIte
               <span className="block text-xs font-medium uppercase tracking-[0.18em] text-cyan-soft">Kedungpring</span>
             </span>
           </Link>
-          <p className="mt-4 text-sm leading-relaxed text-slate-400">{SITE.tagline}</p>
-          <p className="mt-3 text-sm text-slate-400">{SITE.foundation}</p>
+          <p className="mt-4 text-sm leading-relaxed text-slate-300">{SITE.description}</p>
+          <p className="mt-3 text-sm text-slate-400">{SITE.tagline}</p>
+          <p className="mt-2 text-sm text-slate-400">Di bawah naungan {SITE.foundation}</p>
+          <Link href="/profil" className="mt-4 inline-block rounded-lg border border-white/10 px-4 py-2 text-sm font-medium transition-colors hover:border-cyan-soft hover:text-white">
+            Selengkapnya tentang sekolah →
+          </Link>
         </div>
 
         {/* Navigasi */}
