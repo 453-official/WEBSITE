@@ -61,6 +61,10 @@ export interface NotificationItem { id: string; title: string; body?: string; ti
 
 export interface StudentMaterial { id: string; title: string; subject: string; description: string; fileUrl: string; fileName: string; createdAt: string }
 
+export interface StudentCertificate { id: string; number: string; achievement: string; issuedOn: string }
+
+export interface StudentActivityEntry { id: string; activityName: string; kind: string; date: string; status: string }
+
 export interface StudentData {
   student: Student;
   scheduleToday: ScheduleItem[];
@@ -73,5 +77,7 @@ export interface StudentData {
   announcements: Announcement[];
   notifications: NotificationItem[];
   materials?: StudentMaterial[];
+  certificates?: StudentCertificate[];
+  activities?: StudentActivityEntry[];
   loading?: boolean;
 }

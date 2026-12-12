@@ -171,16 +171,44 @@ async function fetchRealStudentData(studentId: string, profileName: string): Pro
     isSimulation: false,
   };
 
+  // Monitoring E-PRESENSI: bila siswa tertaut, kehadiran & nilai asli dari
+  // sistem presensi menggantikan data portal. Gagal/tidak tertaut -> data portal apa adanya.
+  let epAttendance: AttendanceRecap | null = null;
+  let epGrades: Grade[] | null = null;
+  let epCertificates: StudentData["certificates"] = [];
+  let epActivities: StudentData["activities"] = [];
+  let epAverage: number | null = null;
+  try {
+    const res = await fetch("/api/siswa/monitoring", { cache: "no-store" });
+    if (res.ok) {
+      const mon = await res.json();
+      if (mon?.linked) {
+        epAttendance = mon.attendance ?? null;
+        epGrades = Array.isArray(mon.grades) ? (mon.grades as Grade[]) : null;
+        epCertificates = Array.isArray(mon.certificates) ? mon.certificates : [];
+        epActivities = Array.isArray(mon.activities) ? mon.activities : [];
+        if (Array.isArray(mon.grades) && mon.grades.length) {
+          const pcts = (mon.grades as Grade[])
+            .filter((g) => g.maxScore > 0)
+            .map((g) => (g.score / g.maxScore) * 100);
+          if (pcts.length) epAverage = Math.round((pcts.reduce((a, b) => a + b, 0) / pcts.length) * 10) / 10;
+        }
+      }
+    }
+  } catch {
+    // Monitoring E-PRESENSI opsional; data portal tetap dipakai bila gagal.
+  }
+
   return {
     student,
     scheduleToday,
-    attendance: recapAttendance(((att ?? []) as Row[]).map((r) => str(r.status))),
+    attendance: epAttendance ?? recapAttendance(((att ?? []) as Row[]).map((r) => str(r.status))),
     assignmentsPendingCount: assignments.filter((a) => a.status === "belum" || a.status === "terlambat").length,
     subjects,
     assignments,
-    grades,
+    grades: epGrades ?? grades,
     report: {
-      average: reportRow ? num(reportRow.average) : 0,
+      average: epAverage ?? (reportRow ? num(reportRow.average) : 0),
       note: reportRow ? str(reportRow.note) || undefined : undefined,
       homeroomNote: reportRow ? str(reportRow.homeroom_note) || undefined : undefined,
     },
@@ -201,6 +229,8 @@ async function fetchRealStudentData(studentId: string, profileName: string): Pro
       fileName: str(m.file_name),
       createdAt: str(m.created_at),
     })),
+    certificates: epCertificates,
+    activities: epActivities
   };
 }
 

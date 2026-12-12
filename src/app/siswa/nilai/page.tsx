@@ -6,7 +6,7 @@ const KIND: Record<string,string> = { tugas:"Tugas", ulangan:"Ulangan", ujian:"U
 export default function Page() {
   const { data, loading, error, reload } = useStudent();
   if (loading) return <StudentLoading />; if (error) return <StudentError message={error} onRetry={reload} />;
-  const grades = data?.grades ?? []; const rep = data?.report;
+  const grades = data?.grades ?? []; const rep = data?.report; const certs = data?.certificates ?? [];
   return (<div className="mx-auto max-w-5xl space-y-6">
     <SectionTitle title="Nilai Pribadi & Capaian Belajar" />
     <p className="text-sm text-muted-foreground">Rekap nilai tugas/ulangan & rapor khusus siswa sesi aktif. {data?.student.isSimulation ? " (Simulasi.)" : ""}</p>
@@ -25,6 +25,11 @@ export default function Page() {
     {/* Rapor */}
     <section><SectionTitle title="Rapor / Capaian Belajar" />
       <Card className="border bg-white p-5 text-sm text-muted-foreground">Ringkasan rapor per mata pelajaran & capaian belajar akan tampil dari sistem. <span className="text-navy-deep">Catatan wali kelas:</span> {rep?.homeroomNote || "—"}</Card>
+    </section>
+    <section><SectionTitle title="Prestasi & Sertifikat" />
+      {certs.length === 0 ? <StudentEmpty title="Belum ada sertifikat" description="Sertifikat dan prestasi dari E-PRESENSI akan tampil di sini." /> : (
+        <Card className="overflow-x-auto border bg-white p-0"><table className="w-full min-w-[520px] text-sm"><thead className="bg-cream"><tr><th className="px-4 py-2 text-left">Nomor</th><th className="px-4 py-2 text-left">Prestasi</th><th className="px-4 py-2 text-left">Tanggal Terbit</th></tr></thead><tbody>{certs.map((c) => <tr key={c.id} className="border-t"><td className="px-4 py-2 tabular-nums">{c.number || "-"}</td><td className="px-4 py-2 font-semibold text-navy-deep">{c.achievement}</td><td className="px-4 py-2">{c.issuedOn ? new Date(c.issuedOn).toLocaleDateString("id-ID") : "-"}</td></tr>)}</tbody></table></Card>
+      )}
     </section>
   </div>);
 }
