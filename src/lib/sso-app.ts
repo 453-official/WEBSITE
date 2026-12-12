@@ -8,7 +8,7 @@ export interface SsoAppConfig {
   redirect_uris?: string[];
 }
 
-export type SsoAppRow = { id: string; name: string | null; kind: string | null; status: string | null; config: SsoAppConfig | null };
+export type SsoAppRow = { id: string; name: string | null; kind: string | null; status: string | null; config: SsoAppConfig | null; last_synced_at?: string | null };
 
 export function appClientId(app: SsoAppRow): string {
   return String(app.config?.client_id ?? app.id);
@@ -23,7 +23,7 @@ export function appRedirectUris(app: SsoAppRow): string[] {
 export async function loadSsoApp(clientId: string): Promise<SsoAppRow | null> {
   const sb = createAdminSupabase();
   if (!sb) return null;
-  const { data } = await sb.from("connected_apps").select("id,name,kind,status,config");
+  const { data } = await sb.from("connected_apps").select("id,name,kind,status,config,last_synced_at");
   for (const row of ((data ?? []) as unknown as SsoAppRow[])) {
     if (appClientId(row) === clientId || row.id === clientId) return row;
   }
@@ -49,6 +49,6 @@ export async function isSsoEnabled(): Promise<boolean> {
 export async function loadAllSsoApps(): Promise<SsoAppRow[]> {
   const sb = createAdminSupabase();
   if (!sb) return [];
-  const { data } = await sb.from("connected_apps").select("id,name,kind,status,config").order("name", { ascending: true });
+  const { data } = await sb.from("connected_apps").select("id,name,kind,status,config,last_synced_at").order("name", { ascending: true });
   return ((data ?? []) as unknown as SsoAppRow[]);
 }
