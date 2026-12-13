@@ -17,7 +17,6 @@ import { STUDENT_STATS, totalStudents } from "@/lib/data/students";
 import { GTY_COUNT } from "@/lib/data/gty";
 import { SocialPostCard } from "@/components/school/social";
 import { StoriesSection } from "@/components/school/stories";
-import { AttendanceWidget } from "@/components/school/attendance-widget";
 import { AnnouncementContent } from "@/components/school/announcement-content";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -121,8 +120,6 @@ export default async function HomePage() {
 
       {/* ================= CERITA BERANDA (1×24 jam; kosong = tidak tampil) ================= */}
       <StoriesSection stories={stories} />
-
-      <AttendanceWidget />
 
       {/* ================= SAMBUTAN KEPALA SEKOLAH ================= */}
       {show("showWelcome") && (<>
