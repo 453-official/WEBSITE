@@ -15,6 +15,7 @@ import { isAdminPengelolaPath } from "@/types/roles";
 import { isMenuHidden, useHiddenAdminMenus } from "@/hooks/use-hidden-admin-menus";
 import { useEffect, useState } from "react";
 import { SyncCenter } from "@/components/admin/sync-center";
+import { AttendanceStats } from "@/components/admin/attendance-stats";
 
 const MOCK_STATS = [
   { label: "Berita terbit", value: PUBLISHED_NEWS.length, icon: Newspaper, href: "/admin/berita" },
@@ -113,6 +114,9 @@ export default function AdminDashboard() {
           <Link href="/admin/pengguna" className="inline-flex items-center gap-1 rounded-xl border border-royal/15 bg-gradient-to-r from-white to-royal/5 px-3.5 py-2 text-sm font-semibold text-navy-deep shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><Users className="mr-1 inline h-4 w-4" /> Lihat semua pengguna</Link>
         </div>
       </Card>
+
+      {/* Statistik kehadiran internal (hanya dashboard login, tidak publik) */}
+      <div className="mt-4"><AttendanceStats /></div>
 
       {/* Sistem & sinkronisasi */}
       {!restricted && <div className="mt-8"><SyncCenter /></div>}
