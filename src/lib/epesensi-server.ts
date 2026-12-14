@@ -54,7 +54,8 @@ function mapGradeKind(kind: string): string {
  */
 export async function fetchEpresensiMonitoring(
   email: string | null,
-  nisnHint?: string | null
+  nisnHint?: string | null,
+  expectedNisn?: string | null
 ): Promise<EpresensiMonitoring | null> {
   const ep = createEpresensiAdmin();
   if (!ep || (!email && !nisnHint)) return null;
@@ -69,6 +70,10 @@ export async function fetchEpresensiMonitoring(
     student = (data ?? null) as Row | null;
   }
   if (!student) return null;
+  // Privasi per siswa: baris E-PRESENSI yang ditemukan lewat email WAJIB
+  // cocok NISN-nya dengan siswa portal yang tertaut ke akun yang login.
+  // Tanpa kecocokan ini, data bisa bocor ke akun lain yang emailnya sama.
+  if (expectedNisn && str(student.nisn) !== expectedNisn) return null;
 
   const studentId = str(student.id);
   const [{ data: summary }, { data: recent }, { data: scores }, { data: certs }, { data: acts }, { data: cls }] =
