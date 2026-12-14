@@ -137,7 +137,13 @@ export async function POST(req: Request) {
 
   if (name.length < 2) return NextResponse.json({ error: "Nama wajib diisi (minimal 2 karakter)." }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Format email tidak valid." }, { status: 400 });
-  if (password.length < 8) return NextResponse.json({ error: "Kata sandi minimal 8 karakter." }, { status: 400 });
+  if (role === "administrator") {
+    if (!(password.length >= 12 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /\d/.test(password))) {
+      return NextResponse.json({ error: "Kata sandi Super Administrator minimal 12 karakter dengan huruf besar, huruf kecil, dan angka." }, { status: 400 });
+    }
+  } else if (password.length < 8) {
+    return NextResponse.json({ error: "Kata sandi minimal 8 karakter." }, { status: 400 });
+  }
   if (!ROLES.includes(role)) return NextResponse.json({ error: "Peran tidak dikenal." }, { status: 400 });
 
   const admin = createAdminSupabase();

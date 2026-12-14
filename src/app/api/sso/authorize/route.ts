@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { signSsoToken } from "@/lib/sso";
 import { appRedirectUris, isSsoEnabled, loadSsoApp } from "@/lib/sso-app";
+import { appAllowsSsoUser, getSsoUserContext } from "@/lib/sso-access";
 
 /**
  * Portal SSO — langkah authorize (OIDC Authorization Code + PKCE).
@@ -37,6 +38,11 @@ export async function GET(req: Request) {
     // Kembalikan ke authorize (bukan /sso) agar alur PKCE tidak hilang setelah login.
     loginUrl.searchParams.set("next", url.pathname + url.search);
     return NextResponse.redirect(loginUrl);
+  }
+
+  const ssoCtx = await getSsoUserContext(user.id);
+  if (!appAllowsSsoUser(app, ssoCtx)) {
+    return fail("Akun Anda tidak memiliki akses SSO ke aplikasi ini.", 403);
   }
 
   const code = signSsoToken(

@@ -6,6 +6,8 @@ export interface SsoAppConfig {
   url?: string;
   description?: string;
   redirect_uris?: string[];
+  /** Kode/legacy kategori yang diizinkan SSO ke aplikasi ini. Kosong = khusus staf. */
+  allowed_categories?: string[];
 }
 
 export type SsoAppRow = { id: string; name: string | null; kind: string | null; status: string | null; config: SsoAppConfig | null; last_synced_at?: string | null };

@@ -32,6 +32,12 @@ export async function signOut(): Promise<void> {
   if (sb) await sb.auth.signOut();
 }
 
+/** Keluar dari SEMUA sesi di semua perangkat (khusus kebutuhan Super Administrator). */
+export async function signOutGlobal(): Promise<void> {
+  const sb = createClient();
+  if (sb) await sb.auth.signOut({ scope: "global" });
+}
+
 function translateAuthError(message: string): string {
   const m = message.toLowerCase();
   if (m.includes("captcha")) return "Verifikasi CAPTCHA gagal atau kedaluwarsa. Selesaikan kembali verifikasi keamanan lalu coba lagi.";

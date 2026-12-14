@@ -10,6 +10,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signOut } from "@/lib/supabase/sign-in";
+import { signOutGlobal } from "@/lib/supabase/sign-in";
+import { MfaSettingsCard } from "@/components/admin/mfa-settings";
 import { SessionGuard } from "@/components/layout/session-guard";
 import { DEFAULT_REGISTRATION_MESSAGES, fetchRegistrationMessages } from "@/lib/registration-messages";
 import { uploadMediaFile } from "@/lib/supabase/upload-media";
@@ -70,6 +72,11 @@ export default function Page() {
   }, [router]);
 
   const logout = async () => { await signOut(); window.location.assign("/"); };
+  const logoutAllDevices = async () => {
+    if (!window.confirm("Keluar dari semua perangkat? Semua sesi akun Super Administrator akan diakhiri dan Anda harus login ulang di mana pun.")) return;
+    try { await signOutGlobal(); } catch { /* tetap lanjut ke login */ }
+    window.location.assign("/login");
+  };
 
   const isSuperAdmin = Boolean(data?.isSuperAdmin || data?.user?.role === "administrator" || data?.categories?.some((c) => c.legacy_role === "administrator"));
 
@@ -106,6 +113,7 @@ export default function Page() {
     setSaveError(null); setSavedMsg(null);
     const wantsPassword = newPassword.trim() !== "";
     if (wantsPassword && newPassword.length < 8) { setSaveError("Kata sandi baru minimal 8 karakter."); return; }
+    if (wantsPassword && isSuperAdmin && !(newPassword.length >= 12 && /[A-Z]/.test(newPassword) && /[a-z]/.test(newPassword) && /\d/.test(newPassword))) { setSaveError("Kata sandi Super Administrator minimal 12 karakter dengan huruf besar, huruf kecil, dan angka."); return; }
     if (wantsPassword && newPassword !== confirmPassword) { setSaveError("Konfirmasi kata sandi baru tidak sama."); return; }
     setSaving(true);
     try {
@@ -251,6 +259,19 @@ export default function Page() {
                   <div><Button type="submit" disabled={saving}>{saving ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Menyimpan…</> : "Simpan Pengaturan"}</Button></div>
                 </form>
               </Card>
+
+              {isSuperAdmin && (
+                <>
+                  <MfaSettingsCard />
+                  <Card className="border bg-card p-6">
+                    <h3 className="flex items-center gap-2 font-bold text-navy-deep"><ShieldAlert className="h-5 w-5 text-royal" aria-hidden /> Keamanan Super Administrator</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">Akun ini adalah akun dengan prioritas keamanan tertinggi: gunakan kata sandi kuat (minimal 12 karakter) dan aktifkan verifikasi dua langkah di atas. Bila perangkat Anda hilang, akhiri semua sesi berikut.</p>
+                    <Button type="button" variant="outline" className="mt-3 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => void logoutAllDevices()}>
+                      <LogOut className="mr-1 h-4 w-4" aria-hidden /> Keluar dari semua perangkat
+                    </Button>
+                  </Card>
+                </>
+              )}
 
               <Card className="border bg-card p-6">
                 <h3 className="flex items-center gap-2 font-bold text-navy-deep"><Layers className="h-5 w-5 text-royal" aria-hidden /> Kategori Akses Anda</h3>

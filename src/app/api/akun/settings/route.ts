@@ -84,6 +84,23 @@ export async function POST(req: Request) {
   if (hasPassword) {
     const password = String(body.password);
     if (password.length < 8) return NextResponse.json({ error: "Kata sandi baru minimal 8 karakter." }, { status: 400 });
+    // Super Administrator: kata sandi kuat wajib (prioritas keamanan tertinggi).
+    const { data: pwProf } = await serverSb.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    let pwSuper = (pwProf as { role?: string } | null)?.role === "administrator";
+    if (!pwSuper) {
+      const sb2 = createAdminSupabase();
+      if (sb2) {
+        const { data: rels } = await sb2.from("user_categories").select("category_id").eq("user_id", user.id).is("revoked_at", null);
+        const ids = ((rels ?? []) as { category_id?: string }[]).map((r) => r.category_id).filter((x): x is string => Boolean(x));
+        if (ids.length > 0) {
+          const { data: cats } = await sb2.from("access_categories").select("legacy_role,active").in("id", ids);
+          pwSuper = ((cats ?? []) as { legacy_role?: string; active?: boolean }[]).some((c) => c.active !== false && String(c.legacy_role ?? "") === "administrator");
+        }
+      }
+    }
+    if (pwSuper && !(password.length >= 12 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /\d/.test(password))) {
+      return NextResponse.json({ error: "Kata sandi Super Administrator minimal 12 karakter dengan huruf besar, huruf kecil, dan angka." }, { status: 400 });
+    }
     const { error } = await serverSb.auth.updateUser({ password });
     if (error) return NextResponse.json({ error: "Gagal mengganti kata sandi. Coba lagi beberapa saat." }, { status: 400 });
   }
