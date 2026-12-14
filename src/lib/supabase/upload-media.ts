@@ -1,4 +1,5 @@
 import { createClient } from "./client";
+import { folderForMediaUpload, mirrorToDriveInBackground } from "../drive-taxonomy";
 
 export interface CompressImageOptions {
   maxDimension?: number;
@@ -98,5 +99,12 @@ export async function uploadMediaFile(file: File, folder: string): Promise<Uploa
   const up = await sb.storage.from("media").upload(path, uploadFile, { cacheControl: "3600", upsert: false });
   if (up.error) throw new Error(up.error.message.includes("Bucket not found") ? "Bucket media belum tersedia di Supabase Storage." : `Gagal mengunggah: ${up.error.message}`);
   const { data: pub } = sb.storage.from("media").getPublicUrl(path);
+  mirrorToDriveInBackground({
+    storagePath: path,
+    publicUrl: pub.publicUrl,
+    folderPath: folderForMediaUpload(folder, uploadFile.name, new Date().getFullYear()),
+    fileName: file.name,
+    mimeType: uploadFile.type || undefined
+  });
   return { url: pub.publicUrl, simulated: false };
 }

@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, ImagePlus, RefreshCw, Star, Trash2, Upload } from "
 import { GALLERY_TAXONOMY, getGallerySubCategories, normalizeGalleryCategory, type GalleryTaxonomyEntry } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { mirrorToDriveInBackground } from "@/lib/drive-taxonomy";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { isUuid } from "@/lib/data/news-db";
 import { createMockCollection, uid } from "@/lib/services/mock-store";
@@ -135,6 +136,15 @@ export function PhotoManager() {
           ins = await sb.from("gallery_photos").insert(rowTanpaParent);
         }
         if (ins.error) throw new Error(ins.error.message);
+        mirrorToDriveInBackground({
+          storagePath: path,
+          publicUrl: pub.publicUrl,
+          parentCategory: p.parentCategory,
+          category: p.category,
+          academicYear: String(row.academic_year),
+          fileName: p.name,
+          mimeType: uploadFile.type || undefined
+        });
       }
       setPending([]);
       await refresh();
@@ -191,6 +201,16 @@ export function PhotoManager() {
       const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(path);
       const { error: err } = await sb.from("gallery_photos").update({ url: pub.publicUrl, storage_path: path, original_name: file.name }).eq("id", id);
       if (err) throw new Error(err.message);
+      const existing = photos.find((item) => item.id === id);
+      mirrorToDriveInBackground({
+        storagePath: path,
+        publicUrl: pub.publicUrl,
+        parentCategory: existing?.parentCategory ?? "",
+        category: existing?.category ?? "",
+        academicYear: existing?.academicYear ?? String(new Date().getFullYear()),
+        fileName: file.name,
+        mimeType: uploadFile.type || undefined
+      });
       await refresh();
     } catch (e) { setError(e instanceof Error ? e.message : "Gagal mengganti foto."); }
     finally { setBusy(false); }
