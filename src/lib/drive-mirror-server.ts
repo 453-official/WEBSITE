@@ -49,3 +49,42 @@ export async function enqueueGalleryMirror(input: {
     return false;
   }
 }
+
+/**
+ * Tarik hasil cermin yang sudah synced dari E-PRESENSI lalu tandai
+ * galeri_photos terkait dengan drive_file_id agar situs menyajikan
+ * versinya dari Google Drive. Idempotent; kegagalan tidak melempar error.
+ */
+export async function syncCompletedGalleryMirrors(): Promise<{ scanned: number; updated: number }> {
+  try {
+    const ep = createEpresensiAdmin();
+    if (!ep) return { scanned: 0, updated: 0 };
+    const { createAdminSupabase } = await import("@/lib/supabase/admin");
+    const portal = createAdminSupabase();
+    if (!portal) return { scanned: 0, updated: 0 };
+    const { data: rows, error } = await ep
+      .from("drive_mirrors")
+      .select("source_path,drive_file_id")
+      .eq("source_system", "website-gallery")
+      .eq("status", "synced")
+      .not("drive_file_id", "is", null)
+      .limit(500);
+    if (error) return { scanned: 0, updated: 0 };
+    let updated = 0;
+    for (const row of (rows ?? []) as Array<Record<string, unknown>>) {
+      const sourcePath = String(row.source_path ?? "");
+      const driveId = String(row.drive_file_id ?? "");
+      if (!sourcePath || !driveId) continue;
+      const { data: upd } = await portal
+        .from("gallery_photos")
+        .update({ drive_file_id: driveId })
+        .eq("storage_path", sourcePath)
+        .or(`drive_file_id.is.null,drive_file_id.neq.${driveId}`)
+        .select("id");
+      updated += upd?.length ?? 0;
+    }
+    return { scanned: (rows ?? []).length, updated };
+  } catch {
+    return { scanned: 0, updated: 0 };
+  }
+}

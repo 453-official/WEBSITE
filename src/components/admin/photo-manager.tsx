@@ -7,6 +7,7 @@ import { GALLERY_TAXONOMY, getGallerySubCategories, normalizeGalleryCategory, ty
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { mirrorToDriveInBackground } from "@/lib/drive-taxonomy";
+import { galleryPhotoSrc } from "@/lib/drive-url";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { isUuid } from "@/lib/data/news-db";
 import { createMockCollection, uid } from "@/lib/services/mock-store";
@@ -44,7 +45,7 @@ async function compressImage(file: File): Promise<File> {
 
 const photoFromRow = (r: Row): GalleryPhoto => ({
   id: str(r.id),
-  src: str(r.url),
+  src: galleryPhotoSrc(r),
   caption: str(r.caption),
   category: str(r.category),
   parentCategory: str(r.parent_category) || undefined,
@@ -100,7 +101,17 @@ export function PhotoManager() {
     if (err) setError(err.message); else setPhotos(((data ?? []) as Row[]).map(photoFromRow));
   };
 
-  useEffect(() => { if (configured) { void refresh().finally(() => setLoading(false)); } }, [configured]);
+  useEffect(() => {
+    if (!configured) return;
+    void (async () => {
+      await refresh();
+      try {
+        const res = await fetch("/api/admin/drive-mirror", { cache: "no-store" });
+        const d = (await res.json().catch(() => ({}))) as { updated?: number };
+        if (res.ok && (d.updated ?? 0) > 0) await refresh();
+      } catch { /* sinkron cermin bersifat best-effort */ }
+    })().finally(() => setLoading(false));
+  }, [configured]);
 
   const onFiles = (files: FileList | null) => {
     if (!files) return;

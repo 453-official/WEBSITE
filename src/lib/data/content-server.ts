@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { galleryPhotoSrc } from "@/lib/drive-url";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "@/lib/supabase/env";
 import { MOCK_ACHIEVEMENTS, MOCK_ANNOUNCEMENTS, MOCK_ALBUMS, MOCK_EVENTS, MOCK_PHOTOS, MOCK_VIDEOS } from "@/lib/data/content";
 import { GTY_ROSTER } from "@/lib/data/gty";
@@ -173,7 +174,7 @@ const albumFromRow = (r: Row): GalleryAlbum => ({
 
 const photoFromRow = (r: Row): GalleryPhoto => ({
   id: str(r.id),
-  src: str(r.url),
+  src: galleryPhotoSrc(r),
   caption: str(r.caption),
   category: str(r.category),
   parentCategory: str(r.parent_category) || undefined,

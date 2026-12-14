@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { enqueueGalleryMirror } from "@/lib/drive-mirror-server";
+import { enqueueGalleryMirror, syncCompletedGalleryMirrors } from "@/lib/drive-mirror-server";
 
 const ADMIN_ROLES = ["administrator", "admin_pengelola", "kepala_sekolah", "teacher", "guru"];
 
@@ -70,4 +70,12 @@ export async function POST(req: Request) {
     folderPath: body.folderPath ? String(body.folderPath) : undefined
   });
   return NextResponse.json({ ok: true, queued });
+}
+
+/** Sinkronkan hasil cermin selesai (synced) dari E-PRESENSI ke galeri_photos. */
+export async function GET() {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+  const result = await syncCompletedGalleryMirrors();
+  return NextResponse.json({ ok: true, ...result });
 }
