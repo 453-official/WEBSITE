@@ -5,7 +5,7 @@ import { getSchoolProfile } from "@/lib/data/site-server";
 import { SITE } from "@/lib/site";
 import { KOSP } from "@/lib/data/kosp";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Identitas Sekolah" };
 
 export default async function Page() {

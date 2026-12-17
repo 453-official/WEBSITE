@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { GTY_ROSTER, GTY_COUNT } from "@/lib/data/gty";
 import { getPublicTeachers } from "@/lib/data/content-server";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Guru Tetap Yayasan (GTY)" };
 
 export default async function Page() {

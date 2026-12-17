@@ -3,7 +3,7 @@ import { Container, PageHero } from "@/components/school/common";
 import { AchievementBrowser } from "@/components/school/achievement-browser";
 import { getPublishedAchievements } from "@/lib/data/content-server";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Prestasi", description: "Prestasi akademik, olahraga, seni, keagamaan, ekstrakurikuler, dan sekolah SMP Empat Lima 3 Kedungpring." };
 
 export default async function Page() {

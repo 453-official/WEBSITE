@@ -6,7 +6,7 @@ import { getSchoolProfile } from "@/lib/data/site-server";
 import { getOrgPositions } from "@/lib/data/content-server";
 
 export const metadata: Metadata = { title: "Struktur Organisasi" };
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const UNITS = ["Waka Kurikulum", "Waka Kesiswaan", "Waka Sarana dan Prasarana", "Tata Usaha", "Bidang Keagamaan", "Bidang Kokurikuler", "Bidang Olahraga", "UKS"];
 

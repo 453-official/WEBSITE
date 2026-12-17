@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getGalleryTaxonomy, getPublishedGallery } from "@/lib/data/content-server";
 import { galleryCategoryLabel } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Galeri Kegiatan", description: "Galeri foto SMP Empat Lima 3 Kedungpring: kegiatan belajar, keagamaan, pramuka, ekstrakurikuler, dan prestasi." };
 
 export default async function Page() {

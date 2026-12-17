@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { ShareButtons } from "@/components/school/share-buttons";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

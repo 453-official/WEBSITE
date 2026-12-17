@@ -5,7 +5,7 @@ import { KOSP, PROGRAM_PENDUKUNG, PEMBIASAAN } from "@/lib/data/kosp";
 import { getPublishedPrograms } from "@/lib/data/site-server";
 import { FileText, CheckCircle2 } from "lucide-react";
 export const metadata: Metadata = { title: `KOSP/KSP TP ${KOSP.academicYear}` };
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function Page() {
   const { items: programItems, source: programSource } = await getPublishedPrograms();

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Container, PageHero, SimulatedBadge } from "@/components/school/common";
 import { NewsBrowser } from "@/components/school/news-browser";
 import { getPublishedNews } from "@/lib/data/news-server";
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Berita & Artikel", description: "Portal berita SMP Empat Lima 3 Kedungpring: kategori, pencarian, dan pagination." };
 export default async function Page() {
   const { articles, source } = await getPublishedNews();

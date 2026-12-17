@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 import { getSchoolProfile } from "@/lib/data/site-server";
 import { sanitizeHtml } from "@/lib/sanitize";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Sambutan Kepala Sekolah" };
 
 export default async function Page() {

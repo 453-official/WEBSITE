@@ -9,7 +9,7 @@ import { getGalleryAlbumBySlug, getGalleryTaxonomy } from "@/lib/data/content-se
 import { galleryCategoryLabel } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ album: string }> }): Promise<Metadata> {
   const { album } = await params;

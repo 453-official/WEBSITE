@@ -7,7 +7,7 @@ import { getAchievementBySlug } from "@/lib/data/content-server";
 import { Container, Breadcrumbs } from "@/components/school/common";
 import { Badge } from "@/components/ui/badge";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

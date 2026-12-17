@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [{ articles: newsItems }, { items: achievementItems, source: achievementSource }, { items: announcementItems, source: announcementSource }, gallery, programData, socialData, stories, calendarData, homepageData, profileData] = await Promise.all([

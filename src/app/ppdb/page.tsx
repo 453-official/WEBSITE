@@ -26,7 +26,7 @@ const FAQ = [
   { q: "Dokumen apa yang harus disiapkan?", a: "Lihat daftar persyaratan di atas. Kelengkapan final dikonfirmasi saat verifikasi." },
 ];
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function Page() {
   const [{ settings }, { profile }] = await Promise.all([getPpdbSettings(), getSchoolProfile()]);

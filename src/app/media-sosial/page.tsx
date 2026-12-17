@@ -3,7 +3,7 @@ import { Container, PageHero, SimulatedBadge } from "@/components/school/common"
 import { SocialBrowser } from "@/components/school/social-browser";
 import { getActiveStories, getSocialData } from "@/lib/data/site-server";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Media Sosial", description: "Media sosial resmi SMP Empat Lima 3 Kedungpring: akun dan postingan terbaru sekolah." };
 
 export default async function Page() {

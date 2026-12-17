@@ -8,7 +8,7 @@ import { Container, PageHero } from "@/components/school/common";
 import { Card } from "@/components/ui/card";
 import { ContactForm } from "@/components/school/contact-form";
 export const metadata: Metadata = { title: "Kontak & Lokasi", description: `Kontak ${SITE.name}: alamat, WhatsApp, email, media sosial, peta lokasi, dan formulir pesan.` };
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function Page() {
   const [{ profile }, social] = await Promise.all([getSchoolProfile(), getSocialData()]);

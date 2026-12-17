@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 import { getSchoolProfile } from "@/lib/data/site-server";
 import { KOSP } from "@/lib/data/kosp";
 export const metadata: Metadata = { title: "Visi dan Misi" };
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function Page() {
   const { profile } = await getSchoolProfile();

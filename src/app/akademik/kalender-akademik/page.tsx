@@ -3,7 +3,7 @@ import { Container, PageHero, SimulatedBadge } from "@/components/school/common"
 import { CalendarView } from "@/components/school/calendar-view";
 import { getCalendarEvents } from "@/lib/data/content-server";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Kalender Akademik" };
 
 export default async function Page() {

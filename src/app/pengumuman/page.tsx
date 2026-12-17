@@ -3,7 +3,7 @@ import { Container, PageHero } from "@/components/school/common";
 import { AnnouncementBrowser } from "@/components/school/announcement-browser";
 import { getPublishedAnnouncements } from "@/lib/data/content-server";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Pengumuman", description: "Pengumuman resmi SMP Empat Lima 3 Kedungpring: umum, ujian, jadwal, PPDB, libur, dan informasi penting." };
 
 export default async function Page() {
