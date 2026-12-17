@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, ExternalLink, Play, Share2, X } from "lucide-react";
 import { Container } from "@/components/school/common";
 import { confirmLeave } from "@/components/school/social-viewer";
-import { storyRemainingLabel, type StoryItem } from "@/lib/stories";
+import { STORY_VIDEO_MAX_SECONDS, storyRemainingLabel, type StoryItem } from "@/lib/stories";
 import { SITE } from "@/lib/site";
 
 /**
@@ -127,7 +127,14 @@ export function StoryViewer({
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
   const [copied, setCopied] = useState(false);
-  const duration = story?.kind === "video" ? 8000 : 5000;
+  const [videoDurationSec, setVideoDurationSec] = useState<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const isVideo = story?.kind === "video";
+  // Foto: 5 detik. Video: mengikuti durasi aslinya (maksimal 10 menit),
+  // supaya video yang lebih panjang dari 8 detik tidak terpotong.
+  const duration = isVideo
+    ? Math.round(Math.min(Math.max(videoDurationSec ?? 60, 1), STORY_VIDEO_MAX_SECONDS) * 1000)
+    : 5000;
 
   const goNext = useCallback(() => {
     if (index < stories.length - 1) onNavigate(index + 1);
@@ -162,14 +169,29 @@ export function StoryViewer({
     }
   }, [story]);
 
+  // Reset per cerita saat berpindah (pola lama komponen ini).
   useEffect(() => { setProgress(0); setPaused(false); }, [index, story?.id]);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || isVideo) return;
     const step = 100 / (duration / 100);
     const t = setInterval(() => setProgress((p) => Math.min(100, p + step)), 100);
     return () => clearInterval(t);
-  }, [paused, duration, index, story?.id]);
+  }, [paused, isVideo, duration, index, story?.id]);
+
+  // Video: progress mengikuti posisi putar aktual hingga durasi penuh
+  // (dibatasi 10 menit); selesai putar -> lanjut cerita berikutnya.
+  const handleVideoTime = useCallback(() => {
+    const v = videoRef.current;
+    if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
+    const capped = Math.min(v.duration, STORY_VIDEO_MAX_SECONDS);
+    if (v.duration > STORY_VIDEO_MAX_SECONDS && v.currentTime >= STORY_VIDEO_MAX_SECONDS) {
+      v.pause();
+      goNext();
+      return;
+    }
+    setProgress(Math.min(100, (v.currentTime / capped) * 100));
+  }, [goNext]);
 
   useEffect(() => {
     if (progress >= 100) goNext();
@@ -232,7 +254,24 @@ export function StoryViewer({
         onPointerLeave={() => setPaused(false)}
       >
         {story.kind === "video" ? (
-          <video key={story.id} src={story.mediaUrl} autoPlay muted loop controls playsInline className="absolute inset-0 h-full w-full object-contain" aria-label={story.caption || "Video cerita sekolah"} />
+          <video
+            key={story.id}
+            ref={videoRef}
+            src={story.mediaUrl}
+            autoPlay
+            muted
+            controls
+            playsInline
+            preload="metadata"
+            onLoadedMetadata={(e) => {
+              const d = e.currentTarget.duration;
+              setVideoDurationSec(Number.isFinite(d) && d > 0 ? d : null);
+            }}
+            onTimeUpdate={handleVideoTime}
+            onEnded={goNext}
+            className="absolute inset-0 h-full w-full object-contain"
+            aria-label={story.caption || "Video cerita sekolah"}
+          />
         ) : (
           <Image key={story.id} src={story.mediaUrl} alt={story.caption || "Cerita sekolah"} fill sizes="(max-width: 768px) 100vw, 768px" className="object-contain" priority />
         )}

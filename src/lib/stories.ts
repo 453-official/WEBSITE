@@ -10,6 +10,8 @@ export interface StoryItem {
 }
 
 export const STORY_TTL_MS = 24 * 60 * 60 * 1000;
+/** Durasi maksimum video cerita: 10 menit (600 detik). */
+export const STORY_VIDEO_MAX_SECONDS = 10 * 60;
 
 export function isVideoMediaUrl(url: string): boolean {
   return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(url);

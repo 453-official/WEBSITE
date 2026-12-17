@@ -14,6 +14,17 @@ import type { SocialConnectionStatus, SocialPlatformInfo } from "@/types";
 
 const STATUSES = Object.keys(SOCIAL_STATUS_LABELS) as SocialConnectionStatus[];
 
+function readVideoDurationSeconds(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.onloadedmetadata = () => { URL.revokeObjectURL(url); resolve(Number.isFinite(video.duration) ? video.duration : null); };
+    video.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    video.src = url;
+  });
+}
+
 export default function Page() {
   const [accounts, setAccounts] = useState<SocialPlatformInfo[]>(MOCK_SOCIAL_ACCOUNTS);
   const [existingIds, setExistingIds] = useState<string[]>([]);
@@ -114,6 +125,15 @@ export default function Page() {
   const publishStory = async () => {
     const file = storyFileRef.current?.files?.[0];
     if (!file) { setStoryIsError(true); setStoryMsg("Pilih foto atau video cerita terlebih dahulu."); return; }
+    if (file.type.startsWith("video/")) {
+      // Validasi durasi cerita: maksimal 10 menit sebelum diunggah.
+      const dur = await readVideoDurationSeconds(file);
+      if (dur !== null && dur > 10 * 60) {
+        setStoryIsError(true);
+        setStoryMsg(`Video cerita melebihi 10 menit (durasi ${Math.floor(dur / 60)} menit ${Math.round(dur % 60)} detik). Potong video sebelum menerbitkan.`);
+        return;
+      }
+    }
     setStoryBusy(true); setStoryMsg(null); setStoryIsError(false);
     try {
       const uploaded = await uploadMediaFile(file, "stories");
