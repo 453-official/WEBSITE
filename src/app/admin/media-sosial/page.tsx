@@ -207,7 +207,7 @@ export default function Page() {
       <h2 className="mb-1 font-bold text-navy-deep">Cerita Beranda (1×24 jam)</h2>
       <p className="text-sm text-muted-foreground">Cerita tampil sebagai lingkaran di beranda dan hanya bertahan <strong>1×24 jam</strong> sejak diterbitkan — setelah itu otomatis hilang dari beranda. Jika tidak ada cerita aktif, bagian cerita di beranda tidak tampil sama sekali (tidak ada ruang kosong). Cerita tidak ikut tampil di feed media sosial.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm"><span className="font-medium">Foto / video cerita</span><input ref={storyFileRef} type="file" accept="image/*,video/*" className="rounded-lg border px-2 py-1.5" /></label>
+        <label className="grid gap-1 text-sm"><span className="font-medium">Foto / video cerita</span><span className="text-xs font-normal text-muted-foreground"> — video maksimal 10 menit, kualitas tidak dibatasi selama masih wajar (maks. 200 MB)</span><input ref={storyFileRef} type="file" accept="image/*,video/*" className="rounded-lg border px-2 py-1.5" /></label>
         <label className="grid gap-1 text-sm"><span className="font-medium">Tautan (opsional)</span><input value={storyLink} onChange={(e) => setStoryLink(e.target.value)} placeholder="https://… (dibuka dengan persetujuan keluar situs)" className="rounded-lg border px-2 py-1.5" /></label>
       </div>
       <label className="mt-3 grid gap-1 text-sm"><span className="font-medium">Keterangan cerita</span><textarea value={storyCaption} onChange={(e) => setStoryCaption(e.target.value)} rows={2} placeholder="Teks yang tampil pada cerita…" className="rounded-lg border px-2 py-1.5" /></label>

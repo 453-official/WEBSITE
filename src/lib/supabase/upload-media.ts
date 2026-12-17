@@ -85,9 +85,16 @@ export interface UploadedMedia {
  * Unggah media dari perangkat ke bucket Supabase Storage `media`.
  * Bila Supabase belum dikonfigurasi, kembalikan object URL lokal (simulasi pratinjau).
  */
+/** Batas video cerita (status 1×24 jam): longgar selama masih tertoleransi (200 MB). */
+export const STORY_VIDEO_MAX_BYTES = 200 * 1024 * 1024;
+
 export async function uploadMediaFile(file: File, folder: string): Promise<UploadedMedia> {
   const isVideo = file.type.startsWith("video/");
-  if (isVideo && file.size > 25 * 1024 * 1024) throw new Error(`Video "${file.name}" melebihi 25 MB.`);
+  const isStoryVideo = folder === "stories" && isVideo;
+  if (isStoryVideo && file.size > STORY_VIDEO_MAX_BYTES) {
+    throw new Error(`Video cerita "${file.name}" melebihi 200 MB. Perkecil sedikit resolusi/kompresi mana pun yang masih nyaman, lalu unggah kembali.`);
+  }
+  if (isVideo && !isStoryVideo && file.size > 25 * 1024 * 1024) throw new Error(`Video "${file.name}" melebihi 25 MB.`);
   if (!isVideo && file.size > 10 * 1024 * 1024) throw new Error(`Gambar "${file.name}" melebihi 10 MB.`);
 
   const sb = createClient();
