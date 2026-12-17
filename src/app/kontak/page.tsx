@@ -17,7 +17,7 @@ export default async function Page() {
   const mapSrc = profile.mapEmbedUrl || "https://www.google.com/maps?q=SMP%20Empat%20Lima%203%20Kedungpring%20Lamongan&output=embed";
   return (
     <>
-      <PageHero kicker="Kontak" title="Kontak & Lokasi" description="Hubungi sekolah dan kunjungi lokasi kami." crumbs={[{ label: "Kontak" }]} image="/images/foto-sekolah.jpg" />
+      <PageHero kicker="Kontak" title="Kontak & Lokasi" description="Hubungi sekolah dan kunjungi lokasi kami." crumbs={[{ label: "Kontak" }]} image="/images/foto-sekolah.webp" />
       <Container className="py-12">
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
           {/* Info kontak */}

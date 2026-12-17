@@ -41,7 +41,7 @@ export function SiteFooter({ nav, contact, socialAccounts = [] }: { nav?: NavIte
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">Tentang</h2>
           <Link href="/" className="flex items-center gap-3" aria-label={`${SITE.name} - Beranda`}>
             <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl bg-white p-0.5">
-              <Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={44} height={44} className="h-full w-full object-contain" />
+              <Image src="/images/logo-sekolah.webp" alt="Logo sekolah" width={44} height={44} className="h-full w-full object-contain" />
             </span>
             <span className="leading-tight">
               <span className="block font-bold tracking-wide text-white">SMP EMPAT LIMA 3</span>

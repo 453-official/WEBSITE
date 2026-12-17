@@ -55,7 +55,10 @@ export default async function HomePage() {
       {/* ================= HERO ================= */}
       <section className="relative overflow-hidden bg-navy-deep text-white">
         <div className="absolute inset-0">
-          <Image src={hero.heroImage || "/images/foto-sekolah-hero.jpg"} alt="Foto utama sekolah" fill priority sizes="100vw" className="object-cover opacity-25" />
+          <picture className="absolute inset-0">
+              <source media="(max-width: 767px)" srcSet="/images/foto-sekolah-hero-760.webp" />
+              <img src={hero.heroImage && hero.heroImage !== "/images/foto-sekolah-hero.jpg" ? hero.heroImage : "/images/foto-sekolah-hero.webp"} alt="Foto utama sekolah" className="h-full w-full object-cover opacity-25" fetchPriority="high" decoding="async" />
+            </picture>
           <div className="absolute inset-0 bg-gradient-to-r from-navy-deep via-navy-deep/85 to-navy-deep/40" />
           <div className="absolute inset-0 bg-gradient-to-t from-navy-deep via-transparent to-navy-deep/50" />
           <div aria-hidden className="absolute inset-0 grid-pattern opacity-30" />
@@ -160,7 +163,7 @@ export default async function HomePage() {
       <section className="bg-cream py-10 sm:py-12">
         <Container className="grid items-center gap-10 lg:grid-cols-2">
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border shadow-lg">
-            <Image src="/images/foto-sekolah.jpg" alt="Foto sekolah" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+            <Image src="/images/foto-sekolah.webp" alt="Foto sekolah" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
           </div>
           <div>
             <SectionHeading kicker="Tentang Kami" title="Profil Singkat Sekolah" className="mb-5" />

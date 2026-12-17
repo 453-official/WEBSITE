@@ -103,7 +103,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
         {/* Brand */}
         <Link href="/" className="flex min-w-0 items-center gap-3" aria-label={`${SITE.name} - Beranda`}>
           <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-0.5 shadow-lg shadow-royal/30 ring-1 ring-white/40 transition-transform duration-300 hover:scale-105">
-            <Image src="/images/logo-sekolah.png" alt="Logo sekolah" width={40} height={40} className="h-full w-full object-contain" />
+            <Image src="/images/logo-sekolah.webp" alt="Logo sekolah" width={40} height={40} className="h-full w-full object-contain" />
           </span>
           <span className="min-w-0 leading-tight">
             <span className="block truncate text-sm font-bold tracking-wide text-white sm:text-base">SMP EMPAT LIMA 3</span>
@@ -212,7 +212,7 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
               <SheetTitle className="sr-only">Menu navigasi</SheetTitle>
               <div className="mt-2 flex items-center gap-3 px-3 pb-4 pt-2">
                 <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white p-0.5 ring-1 ring-white/40">
-                  <Image src="/images/logo-sekolah.png" alt="" width={44} height={44} className="h-full w-full object-contain" />
+                  <Image src="/images/logo-sekolah.webp" alt="" width={44} height={44} className="h-full w-full object-contain" />
                 </span>
                 <span className="leading-tight">
                   <span className="block text-sm font-bold tracking-wide text-white">SMP EMPAT LIMA 3</span>

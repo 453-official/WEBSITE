@@ -80,7 +80,7 @@ export function StoriesSection({ stories }: { stories: StoryItem[] }) {
                 <span className="relative mx-auto block h-20 w-20 rounded-full bg-[linear-gradient(45deg,#f59e42,#1e4fd6,#5cc8f2)] p-[3px] transition-transform group-hover:scale-[1.03]">
                   <span className="relative block h-full w-full overflow-hidden rounded-full border-2 border-white bg-navy-deep">
                     {story.kind === "video" ? (
-                      <video src={`${story.mediaUrl}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-hidden />
+                      <video src={`${story.mediaUrl}#t=0.1`} muted playsInline preload="none" className="h-full w-full object-cover" aria-hidden />
                     ) : (
                       <Image src={story.mediaUrl} alt="" fill sizes="80px" className="object-cover" />
                     )}
@@ -229,7 +229,7 @@ export function StoryViewer({
         </div>
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Image src="/images/logo-sekolah.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full bg-white object-contain p-0.5" />
+            <Image src="/images/logo-sekolah.webp" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full bg-white object-contain p-0.5" />
             <div className="min-w-0 leading-tight">
               <p className="truncate text-sm font-bold">{SITE.name}</p>
               <p className="text-xs text-white/70">{storyRemainingLabel(story.expiresAt)}</p>

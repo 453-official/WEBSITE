@@ -129,7 +129,7 @@ export interface HomepageSettings {
 export const DEFAULT_HOMEPAGE: HomepageSettings = {
   heroTitle: SITE.name,
   heroSubtitle: SITE.tagline,
-  heroImage: "/images/foto-sekolah-hero.jpg",
+  heroImage: "/images/foto-sekolah-hero.webp",
   ctaPrimaryLabel: "Daftar PPDB",
   ctaPrimaryHref: "/ppdb",
   ctaSecondaryLabel: "Profil Sekolah",

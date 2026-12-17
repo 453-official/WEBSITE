@@ -5,6 +5,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Halaman publik di-cache singkat di edge agar TTFB tidak selalu
+        // menunggu DB pada setiap kunjungan; konten tetap segar maksimal 60 dtk.
+        source: "/((?!api|admin|login|siswa|guru|wali-kelas|kepala-sekolah|akun|offline|maintenance|sso).*)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=0, s-maxage=60, stale-while-revalidate=300" },
+        ],
+      },
+      {
         source: "/:path*",
         headers: [
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
