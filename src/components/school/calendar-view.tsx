@@ -42,7 +42,8 @@ export function CalendarView({ events }: { events: CalendarEvent[] }) {
     const map = new Map<string, CalendarEvent[]>();
     for (const e of filtered) {
       const start = new Date(e.date);
-      const end = e.endDate ? new Date(e.endDate) : start;
+      const rawEnd = e.endDate ? new Date(e.endDate) : start;
+      const end = rawEnd.getTime() >= start.getTime() ? rawEnd : start;
       const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
       const last = new Date(end.getFullYear(), end.getMonth(), end.getDate());
       let guard = 0;
@@ -61,7 +62,19 @@ export function CalendarView({ events }: { events: CalendarEvent[] }) {
 
   const upcoming = useMemo(() => {
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    return filtered.filter((e) => new Date(e.endDate ?? e.date).getTime() >= today.getTime()).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 8);
+    // Pakai rentang efektif: mulai dari tanggal mulai; bila tanggal selesai
+    // valid (>= mulai) pakai itu, bila tidak (data lama keliru) abaikan.
+    // Ini menjaga kegiatan mendatang tetap tampil meski endDate salah.
+    const effectiveEnd = (e: CalendarEvent) => {
+      const start = new Date(e.date).getTime();
+      if (!e.endDate) return start;
+      const end = new Date(e.endDate).getTime();
+      return Number.isFinite(end) && end >= start ? end : start;
+    };
+    return filtered
+      .filter((e) => effectiveEnd(e) >= today.getTime())
+      .sort((a, b) => (a.date < b.date ? -1 : 1))
+      .slice(0, 8);
   }, [filtered]);
 
   return (

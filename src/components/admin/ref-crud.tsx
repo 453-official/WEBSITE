@@ -111,6 +111,12 @@ export function RefCrud({ table, title, description, fields, orderBy, searchKeys
         else if (field.type === "number") payload[field.key] = str(v).trim() === "" ? null : Number(v);
         else payload[field.key] = str(v).trim() === "" ? null : str(v);
       }
+      // Penjaga umum rentang tanggal: tanggal selesai tidak boleh mendahului tanggal mulai.
+      const startVal = typeof payload.date === "string" ? payload.date : "";
+      const endVal = typeof payload.endDate === "string" ? payload.endDate : "";
+      if (startVal && endVal && endVal < startVal) {
+        throw new Error("Tanggal selesai tidak boleh sebelum tanggal mulai. Periksa kembali tanggal kegiatan.");
+      }
       if (uniqueActiveKey && payload[uniqueActiveKey] === true) {
         const off = await sb.from(table).update({ [uniqueActiveKey]: false }).eq(uniqueActiveKey, true);
         if (off.error) throw new Error(off.error.message);
