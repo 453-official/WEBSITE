@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  LayoutDashboard, School, MessageSquareQuote, Newspaper, Image, Video, Layers, Trophy, Megaphone,
+  LayoutDashboard, School, MessageSquareQuote, Newspaper, Image, Video, Layers, Trophy, Megaphone, Building2,
   GraduationCap, Users, BarChart3, CalendarDays, Clock, ClipboardList, ClipboardCheck, Mail, CalendarRange, LayoutGrid, Backpack, RefreshCw, Share2, Menu, Settings2, Search, SlidersHorizontal, Upload, UserCheck, UserCog, Network, Tags, Link2, Globe2,
 } from "lucide-react";
 
@@ -20,7 +20,7 @@ export const SUPER_ADMIN_NAV_GROUPS: { label: string; hrefs: string[] }[] = [
   {
     label: "Konten & Informasi",
     hrefs: [
-      "/admin/profil", "/admin/sambutan", "/admin/struktur-organisasi", "/admin/berita",
+      "/admin/profil", "/admin/sambutan", "/admin/struktur-organisasi", "/admin/fasilitas", "/admin/berita",
       "/admin/galeri", "/admin/video", "/admin/album", "/admin/prestasi", "/admin/pengumuman",
       "/admin/program", "/admin/media-sosial",
     ],
@@ -54,6 +54,7 @@ export const SUPER_ADMIN_QUICK_NAV: { href: string; label: string }[] = [
 export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Dashboard utama", href: "/admin", icon: LayoutDashboard },
   { label: "Profil sekolah", href: "/admin/profil", icon: School },
+  { label: "Fasilitas sekolah", href: "/admin/fasilitas", icon: Building2 },
   { label: "Sambutan kepala sekolah", href: "/admin/sambutan", icon: MessageSquareQuote },
   { label: "Struktur organisasi", href: "/admin/struktur-organisasi", icon: Network },
   { label: "Berita & artikel", href: "/admin/berita", icon: Newspaper },

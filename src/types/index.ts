@@ -179,6 +179,8 @@ export interface Facility {
   category: string;
   photo: string;
   capacity?: string;
+  status?: ContentStatus;
+  orderIdx?: number;
 }
 
 export interface SocialPlatformInfo {

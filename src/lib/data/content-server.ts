@@ -1,9 +1,9 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { galleryPhotoSrc } from "@/lib/drive-url";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "@/lib/supabase/env";
-import { MOCK_ACHIEVEMENTS, MOCK_ANNOUNCEMENTS, MOCK_ALBUMS, MOCK_EVENTS, MOCK_PHOTOS, MOCK_VIDEOS } from "@/lib/data/content";
+import { MOCK_ACHIEVEMENTS, MOCK_ANNOUNCEMENTS, MOCK_ALBUMS, MOCK_EVENTS, MOCK_FACILITIES, MOCK_PHOTOS, MOCK_VIDEOS } from "@/lib/data/content";
 import { GTY_ROSTER } from "@/lib/data/gty";
-import type { Achievement, Announcement, CalendarEvent, ContentStatus, GalleryAlbum, GalleryPhoto, GalleryVideo, SchoolStat, Teacher } from "@/types";
+import type { Achievement, Announcement, CalendarEvent, ContentStatus, Facility, GalleryAlbum, GalleryPhoto, GalleryVideo, SchoolStat, Teacher } from "@/types";
 import { GALLERY_TAXONOMY, type GalleryTaxonomyEntry } from "@/lib/site";
 
 type Row = Record<string, unknown>;
@@ -80,7 +80,7 @@ export async function getPublishedAnnouncements(): Promise<ContentResult<Announc
     .select("*")
     .eq("status", "published")
     .order("published_at", { ascending: false });
-  if (error) return { items: [...MOCK_ANNOUNCEMENTS], source: "mock" };
+  if (error) return { items: [], source: "supabase" };
   return { items: ((data ?? []) as Row[]).map(announcementFromRow), source: "supabase" };
 }
 
@@ -92,7 +92,7 @@ export async function getPublishedAchievements(): Promise<ContentResult<Achievem
     .select("*")
     .eq("status", "published")
     .order("date", { ascending: false });
-  if (error) return { items: [...MOCK_ACHIEVEMENTS], source: "mock" };
+  if (error) return { items: [], source: "supabase" };
   return { items: ((data ?? []) as Row[]).map(achievementFromRow), source: "supabase" };
 }
 
@@ -108,6 +108,7 @@ export async function getAchievementBySlug(slug: string): Promise<{ item?: Achie
     if (!error) {
       return data ? { item: achievementFromRow(data as Row), source: "supabase" } : { source: "supabase" };
     }
+    return { source: "supabase" };
   }
   return { item: MOCK_ACHIEVEMENTS.find((a) => a.slug === slug), source: "mock" };
 }
@@ -224,8 +225,31 @@ export async function getCalendarEvents(): Promise<ContentResult<CalendarEvent>>
   const sb = anonClient();
   if (!sb) return { items: [...MOCK_EVENTS], source: "mock" };
   const { data, error } = await sb.from("calendar_events").select("*").order("date", { ascending: true });
-  if (error) return { items: [...MOCK_EVENTS], source: "mock" };
+  if (error) return { items: [], source: "supabase" };
   return { items: ((data ?? []) as Row[]).map(calendarFromRow), source: "supabase" };
+}
+
+const facilityFromRow = (r: Row): Facility => ({
+  id: str(r.id),
+  name: str(r.name),
+  description: str(r.description),
+  category: str(r.category) || "Umum",
+  photo: str(r.photo_url) || "/images/school-building.svg",
+  capacity: str(r.capacity) || undefined,
+  status: statusOf(r.status),
+  orderIdx: typeof r.order_idx === "number" ? r.order_idx : Number(r.order_idx ?? 0),
+});
+
+export async function getPublishedFacilities(): Promise<ContentResult<Facility>> {
+  const sb = anonClient();
+  if (!sb) return { items: [...MOCK_FACILITIES], source: "mock" };
+  const { data, error } = await sb
+    .from("facilities")
+    .select("*")
+    .eq("status", "published")
+    .order("order_idx", { ascending: true });
+  if (error) return { items: [], source: "supabase" };
+  return { items: ((data ?? []) as Row[]).map(facilityFromRow), source: "supabase" };
 }
 
 export interface OrgPosition {
@@ -254,7 +278,7 @@ export async function getSchoolStats(): Promise<ContentResult<SchoolStat>> {
   const sb = anonClient();
   if (!sb) return { items: [], source: "mock" };
   const { data, error } = await sb.from("school_stats").select("*").order("order_idx", { ascending: true });
-  if (error) return { items: [], source: "mock" };
+  if (error) return { items: [], source: "supabase" };
   return { items: ((data ?? []) as Row[]).map(statFromRow), source: "supabase" };
 }
 
@@ -266,7 +290,7 @@ export async function getPublishedGallery(): Promise<{ albums: GalleryAlbum[]; p
     sb.from("gallery_photos").select("*").eq("status", "published").order("order_idx", { ascending: true }),
     sb.from("gallery_videos").select("*").eq("status", "published").order("order_idx", { ascending: true }),
   ]);
-  if (a.error || p.error || v.error) return { albums: [...MOCK_ALBUMS], photos: MOCK_PHOTOS.filter((x) => x.status === "published"), videos: MOCK_VIDEOS.filter((x) => x.status === "published"), source: "mock" };
+  if (a.error || p.error || v.error) return { albums: [], photos: [], videos: [], source: "supabase" };
   return {
     albums: ((a.data ?? []) as Row[]).map(albumFromRow),
     photos: ((p.data ?? []) as Row[]).map(photoFromRow),
@@ -284,6 +308,7 @@ export async function getGalleryAlbumBySlug(slug: string): Promise<{ album?: Gal
       return { album: albumFromRow(album as Row), photos: ((photos ?? []) as Row[]).map(photoFromRow), source: "supabase" };
     }
     if (!error && !album) return { photos: [], source: "supabase" };
+    return { photos: [], source: "supabase" };
   }
   const a = MOCK_ALBUMS.find((x) => x.slug === slug);
   const photos = a ? MOCK_PHOTOS.filter((p) => p.albumId === a.id || p.category === a.category) : [];

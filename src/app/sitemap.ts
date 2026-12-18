@@ -1,7 +1,5 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
-import { PUBLISHED_NEWS } from "@/lib/data/news";
-import { MOCK_ALBUMS, MOCK_ACHIEVEMENTS } from "@/lib/data/content";
 import { getPublishedNews } from "@/lib/data/news-server";
 import { getPublishedAchievements, getPublishedGallery } from "@/lib/data/content-server";
 
@@ -16,31 +14,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE.url;
   const entries: MetadataRoute.Sitemap = STATIC.map((p) => ({ url: `${base}${p}`, changeFrequency: "weekly", priority: p === "" ? 1 : 0.7 }));
 
-  // Berita: Supabase bila tersedia, fallback statis.
+  // Hanya tautan nyata dari database; tanpa fallback konten contoh agar
+  // tidak ada URL mati/slug karangan yang terindeks mesin pencari.
   try {
-    const { articles } = await getPublishedNews();
-    const list = articles.length ? articles : PUBLISHED_NEWS;
-    for (const n of list) entries.push({ url: `${base}/berita/${n.slug}`, lastModified: n.updatedAt, changeFrequency: "monthly", priority: 0.6 });
-  } catch {
-    for (const n of PUBLISHED_NEWS) entries.push({ url: `${base}/berita/${n.slug}`, lastModified: n.updatedAt, changeFrequency: "monthly", priority: 0.6 });
-  }
+    const { articles, source } = await getPublishedNews();
+    if (source === "supabase") {
+      for (const n of articles) entries.push({ url: `${base}/berita/${n.slug}`, lastModified: n.updatedAt, changeFrequency: "monthly", priority: 0.6 });
+    }
+  } catch { /* abaikan: entri statis tetap dikirim */ }
 
-  // Album galeri: Supabase bila tersedia, fallback statis.
   try {
-    const { albums } = await getPublishedGallery();
-    for (const a of (albums.length ? albums : MOCK_ALBUMS)) entries.push({ url: `${base}/galeri/${a.slug}`, changeFrequency: "monthly", priority: 0.5 });
-  } catch {
-    for (const a of MOCK_ALBUMS) entries.push({ url: `${base}/galeri/${a.slug}`, changeFrequency: "monthly", priority: 0.5 });
-  }
+    const { albums, source } = await getPublishedGallery();
+    if (source === "supabase") {
+      for (const a of albums) entries.push({ url: `${base}/galeri/${a.slug}`, changeFrequency: "monthly", priority: 0.5 });
+    }
+  } catch { /* abaikan */ }
 
-  // Prestasi: Supabase bila tersedia, fallback statis.
   try {
-    const { items } = await getPublishedAchievements();
-    const list = items.filter((x) => x.status === "published");
-    for (const a of (list.length ? list : MOCK_ACHIEVEMENTS.filter((x) => x.status === "published"))) entries.push({ url: `${base}/prestasi/${a.slug}`, changeFrequency: "monthly", priority: 0.5 });
-  } catch {
-    for (const a of MOCK_ACHIEVEMENTS.filter((x) => x.status === "published")) entries.push({ url: `${base}/prestasi/${a.slug}`, changeFrequency: "monthly", priority: 0.5 });
-  }
+    const { items, source } = await getPublishedAchievements();
+    if (source === "supabase") {
+      for (const a of items.filter((x) => x.status === "published")) entries.push({ url: `${base}/prestasi/${a.slug}`, changeFrequency: "monthly", priority: 0.5 });
+    }
+  } catch { /* abaikan */ }
 
   return entries;
 }

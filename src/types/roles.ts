@@ -50,6 +50,7 @@ export const ADMIN_PENGELOLA_ALLOWED_HREFS = [
   "/admin/prestasi",
   "/admin/pengumuman",
   "/admin/program",
+  "/admin/fasilitas",
   "/admin/guru",
   "/admin/kalender",
   "/admin/statistik",

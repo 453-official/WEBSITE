@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { isUuid } from "@/lib/data/news-db";
 import type { CrudAdapter } from "@/components/admin/admin-kit";
-import type { Achievement, Announcement, CalendarEvent, ContentStatus, GalleryAlbum, GalleryPhoto, GalleryVideo, SchoolProgram, Teacher } from "@/types";
+import type { Achievement, Announcement, CalendarEvent, ContentStatus, Facility, GalleryAlbum, GalleryVideo, SchoolProgram, Teacher } from "@/types";
 
 /**
  * Adapter CRUD Supabase untuk modul CMS (admin). Dipakai oleh AdminCrud.
@@ -351,6 +351,32 @@ const statToRow = (s: SchoolStatRow): Row => ({
 });
 
 export const statAdapter = makeAdapter<SchoolStatRow>("school_stats", { column: "order_idx", ascending: true }, statFromRow, statToRow);
+
+/* ---------------------------------- Fasilitas ---------------------------------- */
+
+const facilityFromRow = (r: Row): Facility => ({
+  id: str(r.id),
+  name: str(r.name),
+  description: str(r.description),
+  category: str(r.category) || "Umum",
+  photo: str(r.photo_url),
+  capacity: str(r.capacity) || undefined,
+  status: statusOf(r.status),
+  orderIdx: typeof r.order_idx === "number" ? r.order_idx : Number(r.order_idx ?? 0),
+});
+
+const facilityToRow = (f: Facility): Row => ({
+  name: f.name,
+  description: f.description || "",
+  category: f.category || "Umum",
+  photo_url: f.photo?.trim() ? f.photo : null,
+  capacity: f.capacity?.trim() ? f.capacity : null,
+  order_idx: Number.isFinite(Number(f.orderIdx)) ? Number(f.orderIdx) : 0,
+  status: f.status ?? "draft",
+  updated_at: new Date().toISOString(),
+});
+
+export const facilityAdapter = makeAdapter<Facility>("facilities", { column: "order_idx", ascending: true }, facilityFromRow, facilityToRow);
 
 /* ----------------------------------- Album ------------------------------------- */
 

@@ -27,7 +27,7 @@ export async function getPublishedNews(): Promise<NewsResult> {
     .select(NEWS_COLUMNS)
     .eq("status", "published")
     .order("published_at", { ascending: false });
-  if (error) return { articles: mockArticles(), source: "mock" };
+  if (error) return { articles: [], source: "supabase" };
   return { articles: ((data ?? []) as unknown as NewsRow[]).map(rowToNews), source: "supabase" };
 }
 
@@ -43,6 +43,7 @@ export async function getNewsBySlug(slug: string): Promise<{ article?: NewsArtic
     if (!error) {
       return data ? { article: rowToNews(data as unknown as NewsRow), source: "supabase" } : { source: "supabase" };
     }
+    return { source: "supabase" };
   }
   return { article: PUBLISHED_NEWS.find((n) => n.slug === slug), source: "mock" };
 }
@@ -54,6 +55,6 @@ export async function getNewsByIdForAdmin(id: string): Promise<NewsArticle | und
   const sb = await createServerSupabase();
   if (!sb) return mock;
   const { data, error } = await sb.from("news").select(NEWS_COLUMNS).eq("id", id).maybeSingle();
-  if (error || !data) return mock;
+  if (error || !data) return undefined;
   return rowToNews(data as unknown as NewsRow);
 }

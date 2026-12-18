@@ -2,7 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "@/lib/supabase/env";
 import { NAV_ITEMS, SITE } from "@/lib/site";
-import { MOCK_PROGRAMS, MOCK_SOCIAL_ACCOUNTS, MOCK_SOCIAL_POSTS } from "@/lib/data/content";
+import { MOCK_PROGRAMS } from "@/lib/data/content";
 import type { NavItem, SchoolProgram, SocialPlatformInfo, SocialPost } from "@/types";
 import { isVideoMediaUrl, STORY_TTL_MS, type StoryItem } from "@/lib/stories";
 
@@ -268,7 +268,7 @@ export async function getPublishedPrograms(): Promise<{ items: SchoolProgram[]; 
   const sb = anonClient();
   if (!sb) return { items: MOCK_PROGRAMS, source: "mock" };
   const { data, error } = await sb.from("programs").select("*").eq("status", "published");
-  if (error) return { items: MOCK_PROGRAMS, source: "mock" };
+  if (error) return { items: [], source: "supabase" };
   const items = ((data ?? []) as Row[]).map((r): SchoolProgram => ({
     id: str(r.id),
     slug: str(r.slug),

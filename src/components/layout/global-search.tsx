@@ -1,11 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, FileText, Image as ImageIcon, Megaphone, CalendarDays, Layers, Trophy } from "lucide-react";
+import { Search, FileText, Image as ImageIcon, Megaphone, CalendarDays, Layers, Trophy, Building2 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { PUBLISHED_NEWS } from "@/lib/data/news";
-import { MOCK_ANNOUNCEMENTS, MOCK_EVENTS, MOCK_PHOTOS, MOCK_PROGRAMS, MOCK_ACHIEVEMENTS } from "@/lib/data/content";
 import { NAV_ITEMS } from "@/lib/site";
 
 interface SearchResult {
@@ -13,7 +11,7 @@ interface SearchResult {
   title: string;
   subtitle?: string;
   href: string;
-  type: "Halaman" | "Berita" | "Pengumuman" | "Kegiatan" | "Galeri" | "Program" | "Prestasi";
+  type: "Halaman" | "Berita" | "Pengumuman" | "Kegiatan" | "Galeri" | "Program" | "Prestasi" | "Fasilitas";
 }
 
 const ICONS: Record<SearchResult["type"], typeof FileText> = {
@@ -24,6 +22,7 @@ const ICONS: Record<SearchResult["type"], typeof FileText> = {
   Galeri: ImageIcon,
   Program: Layers,
   Prestasi: Trophy,
+  Fasilitas: Building2,
 };
 
 function collectPages(): SearchResult[] {
@@ -39,44 +38,78 @@ function collectPages(): SearchResult[] {
   return out;
 }
 
+interface RemoteResults {
+  news: { slug: string; title: string; category: string }[];
+  announcements: { id: string; title: string; type: string }[];
+  programs: { slug: string; title: string; category: string }[];
+  calendar: { id: string; title: string; date: string; category: string }[];
+  albums: { slug: string; title: string; category: string }[];
+  achievements: { slug: string; title: string; category: string }[];
+  facilities: { id: string; name: string; category: string }[];
+}
+
+const EMPTY_REMOTE: RemoteResults = { news: [], announcements: [], programs: [], calendar: [], albums: [], achievements: [], facilities: [] };
+
+const PROGRAM_HREF: Record<string, string> = {
+  Intrakurikuler: "/program/intrakurikuler",
+  Kokurikuler: "/program/kokurikuler",
+  Ekstrakurikuler: "/program/ekstrakurikuler",
+  "Kegiatan Keagamaan": "/program/keagamaan",
+  "Pembinaan Karakter": "/program/pembinaan-karakter",
+  "Kegiatan Sosial": "/program/kegiatan-sosial",
+  "Program Kesehatan Sekolah": "/program/kesehatan-sekolah",
+};
+
 export function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const [query, setQuery] = useState("");
-  const pages = useMemo(collectPages, []);
+  const [remote, setRemote] = useState<{ q: string; data: RemoteResults; simulated: boolean }>({ q: "", data: EMPTY_REMOTE, simulated: false });
+  const [loading, setLoading] = useState(false);
+  const pages = useMemo(() => collectPages(), []);
+
+  // Konten terbit nyata dari /api/search (Supabase); halaman menu tetap lokal.
+  useEffect(() => {
+    const q = query.trim();
+    if (!open || q.length < 2) return;
+    const ctl = new AbortController();
+    const t = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: ctl.signal });
+        const json = (await res.json()) as { results?: RemoteResults; simulated?: boolean };
+        setRemote({ q, data: { ...EMPTY_REMOTE, ...(json.results ?? {}) }, simulated: Boolean(json.simulated) });
+      } catch {
+        /* abaikan: hasil lokal tetap tampil */
+      } finally {
+        if (!ctl.signal.aborted) setLoading(false);
+      }
+    }, 250);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [query, open]);
 
   const results = useMemo<SearchResult[]>(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    const match = (s?: string) => (s ?? "").toLowerCase().includes(q);
     const out: SearchResult[] = [];
+    for (const p of pages) if (p.title.toLowerCase().includes(q)) out.push(p);
 
-    for (const p of pages) if (match(p.title)) out.push(p);
-
-    for (const n of PUBLISHED_NEWS)
-      if (match(n.title) || match(n.summary) || match(n.category) || n.tags.some(match))
-        out.push({ id: n.id, title: n.title, subtitle: `Berita · ${n.category}`, href: `/berita/${n.slug}`, type: "Berita" });
-
-    for (const a of MOCK_ANNOUNCEMENTS.filter((a) => a.status === "published"))
-      if (match(a.title) || match(a.content) || match(a.type))
-        out.push({ id: a.id, title: a.title, subtitle: `Pengumuman · ${a.type}`, href: `/pengumuman`, type: "Pengumuman" });
-
-    for (const e of MOCK_EVENTS)
-      if (match(e.title) || match(e.category))
-        out.push({ id: e.id, title: e.title, subtitle: `Kegiatan · ${e.category}`, href: `/akademik/kalender-akademik`, type: "Kegiatan" });
-
-    for (const p of MOCK_PHOTOS)
-      if (match(p.caption) || match(p.category))
-        out.push({ id: p.id, title: p.caption, subtitle: `Galeri · ${p.category}`, href: `/galeri`, type: "Galeri" });
-
-    for (const p of MOCK_PROGRAMS)
-      if (match(p.title) || match(p.summary) || match(p.category))
-        out.push({ id: p.id, title: p.title, subtitle: `Program · ${p.category}`, href: `/program/${p.category === "Intrakurikuler" ? "intrakurikuler" : p.category === "Kokurikuler" ? "kokurikuler" : p.category === "Ekstrakurikuler" ? "ekstrakurikuler" : p.category === "Kegiatan Keagamaan" ? "keagamaan" : p.category === "Pembinaan Karakter" ? "pembinaan-karakter" : p.category === "Kegiatan Sosial" ? "kegiatan-sosial" : "kesehatan-sekolah"}`, type: "Program" });
-
-    for (const a of MOCK_ACHIEVEMENTS.filter((a) => a.status === "published"))
-      if (match(a.title) || match(a.studentName) || match(a.category))
-        out.push({ id: a.id, title: a.title, subtitle: `Prestasi · ${a.category}`, href: `/prestasi/${a.slug}`, type: "Prestasi" });
+    const r = remote.q === q && q.length >= 2 ? remote.data : EMPTY_REMOTE;
+    for (const n of r.news)
+      out.push({ id: `news-${n.slug}`, title: n.title, subtitle: `Berita · ${n.category}`, href: `/berita/${n.slug}`, type: "Berita" });
+    for (const a of r.announcements)
+      out.push({ id: `ann-${a.id}`, title: a.title, subtitle: `Pengumuman · ${a.type}`, href: "/pengumuman", type: "Pengumuman" });
+    for (const e of r.calendar)
+      out.push({ id: `cal-${e.id}`, title: e.title, subtitle: `Kegiatan · ${e.category}`, href: "/akademik/kalender-akademik", type: "Kegiatan" });
+    for (const a of r.albums)
+      out.push({ id: `alb-${a.slug}`, title: a.title, subtitle: `Galeri · ${a.category}`, href: `/galeri/${a.slug}`, type: "Galeri" });
+    for (const p of r.programs)
+      out.push({ id: `prog-${p.slug}`, title: p.title, subtitle: `Program · ${p.category}`, href: PROGRAM_HREF[p.category] ?? "/program", type: "Program" });
+    for (const a of r.achievements)
+      out.push({ id: `ach-${a.slug}`, title: a.title, subtitle: `Prestasi · ${a.category}`, href: `/prestasi/${a.slug}`, type: "Prestasi" });
+    for (const f of r.facilities)
+      out.push({ id: `fac-${f.id}`, title: f.name, subtitle: `Fasilitas · ${f.category}`, href: "/profil/fasilitas", type: "Fasilitas" });
 
     return out.slice(0, 40);
-  }, [query, pages]);
+  }, [query, pages, remote]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -100,7 +133,9 @@ export function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChan
               Ketik kata kunci untuk mencari di seluruh situs. Tekan <kbd className="rounded border px-1">Ctrl</kbd>+<kbd className="rounded border px-1">K</kbd> kapan saja.
             </p>
           ) : results.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-muted-foreground">Tidak ada hasil untuk “{query}”.</p>
+            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+              {loading ? "Mencari…" : remote.simulated && remote.q === query.trim() ? "Pencarian konten belum dikonfigurasi di server ini." : `Tidak ada hasil untuk “${query}”.`}
+            </p>
           ) : (
             <ul className="grid gap-0.5">
               {results.map((r) => {
