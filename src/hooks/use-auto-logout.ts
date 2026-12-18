@@ -47,15 +47,20 @@ export function useAutoLogout({ idleMs = 5 * 60 * 1000, warnMs = 60 * 1000, logi
     if (typeof window !== "undefined") { window.location.href = loginPath; }
   }, [loginPath, onLogout]);
 
-  const reset = useCallback(() => {
+  // Menyiapkan timer saja (tanpa setState) agar aman dipanggil dari body effect.
+  const arm = useCallback(() => {
     const now = Date.now();
     // Persist last activity (throttled) so closing/leaving the app enforces the session timeout on return.
     if (now - lastWrite.current > 5000) { writeLastActive(now); lastWrite.current = now; }
     if (idleTimer.current) clearTimeout(idleTimer.current); if (warnTimer.current) clearTimeout(warnTimer.current); if (tick.current) clearInterval(tick.current);
-    setWarning(false); setSecondsLeft(Math.ceil(warnMs / 1000));
     warnTimer.current = setTimeout(() => { setWarning(true); setSecondsLeft(Math.ceil(warnMs / 1000)); tick.current = setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000); }, Math.max(0, idleMs - warnMs));
     idleTimer.current = setTimeout(logout, idleMs);
   }, [idleMs, warnMs, logout]);
+
+  const reset = useCallback(() => {
+    setWarning(false); setSecondsLeft(Math.ceil(warnMs / 1000));
+    arm();
+  }, [arm, warnMs]);
 
   useEffect(() => {
     const expired = () => {
@@ -89,7 +94,7 @@ export function useAutoLogout({ idleMs = 5 * 60 * 1000, warnMs = 60 * 1000, logi
     window.addEventListener("pagehide", onHide);
     window.addEventListener("beforeunload", onHide);
     window.addEventListener("focus", onPageShow);
-    reset();
+    arm();
     return () => {
       events.forEach((e) => window.removeEventListener(e, onActivity));
       document.removeEventListener("visibilitychange", onVisible);
@@ -99,7 +104,7 @@ export function useAutoLogout({ idleMs = 5 * 60 * 1000, warnMs = 60 * 1000, logi
       window.removeEventListener("focus", onPageShow);
       if (idleTimer.current) clearTimeout(idleTimer.current); if (warnTimer.current) clearTimeout(warnTimer.current); if (tick.current) clearInterval(tick.current);
     };
-  }, [reset, logout, idleMs]);
+  }, [arm, reset, logout, idleMs]);
 
   return { warning, secondsLeft, stayActive: reset, logout };
 }
