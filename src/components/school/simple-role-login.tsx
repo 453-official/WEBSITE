@@ -9,7 +9,7 @@ import { signInWithPassword, fetchSession, landingForRole } from "@/lib/supabase
 import { TurnstileWidget, turnstileEnabled } from "@/components/school/turnstile-widget";
 
 export function SimpleRoleLogin({ roleLabel, roleIcon: RoleIcon, redirectTo, storageKey, session, helpHref, accent }: { roleLabel: string; roleIcon: LucideIcon; redirectTo: string; storageKey?: string; session?: Record<string, unknown>; helpHref?: string; accent?: string }) {
-  const router = useRouter(); const [username, setUsername] = useState(""); const [password, setPassword] = useState(""); const [show, setShow] = useState(false); const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle"); const [error, setError] = useState<string | null>(null); const [canSimulate, setCanSimulate] = useState(false); const [captchaToken, setCaptchaToken] = useState<string | null>(null); const [captchaReset, setCaptchaReset] = useState(0); const configured = isSupabaseConfigured();
+  const router = useRouter(); const [username, setUsername] = useState(""); const [password, setPassword] = useState(""); const [show, setShow] = useState(false); const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle"); const [error, setError] = useState<string | null>(null); const [captchaToken, setCaptchaToken] = useState<string | null>(null); const [captchaReset, setCaptchaReset] = useState(0); const configured = isSupabaseConfigured();
   const expectedRole = roleLabel.toLowerCase().includes("siswa") ? "siswa" : roleLabel.toLowerCase().includes("wali") ? "wali_kelas" : roleLabel.toLowerCase().includes("kepala") ? "kepala_sekolah" : roleLabel.toLowerCase().includes("guru") ? "guru" : undefined;
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); setError(null);
@@ -19,9 +19,9 @@ export function SimpleRoleLogin({ roleLabel, roleIcon: RoleIcon, redirectTo, sto
     if (configured) {
       if (turnstileEnabled() && !captchaToken) { setState("error"); setError("Selesaikan verifikasi keamanan (CAPTCHA) terlebih dahulu."); return; }
       const res = await signInWithPassword(username, password, captchaToken);
-      if (res?.error) { setState("error"); setError(res.error); setCanSimulate(true); setCaptchaToken(null); setCaptchaReset((r) => r + 1); return; }
+      if (res?.error) { setState("error"); setError(res.error); setCaptchaToken(null); setCaptchaReset((r) => r + 1); return; }
       const active = await fetchSession();
-      if (!active?.user) { setState("error"); setError("Login berhasil, tetapi profil peran belum tersedia. Pastikan skema & profil Supabase sudah diterapkan."); setCanSimulate(true); return; }
+      if (!active?.user) { setState("error"); setError("Login berhasil, tetapi profil peran belum tersedia. Pastikan skema & profil Supabase sudah diterapkan."); return; }
       if (expectedRole && active.user.role !== expectedRole) { setState("error"); setError(`Akun ini bukan peran ${roleLabel}. Gunakan portal yang sesuai.`); return; }
       if (storageKey) { try { window.localStorage.setItem(storageKey, JSON.stringify({ ...(session ?? {}), ...active.user })); } catch {} }
       const userRole = active.user.role; setState("success"); setTimeout(() => router.push(landingForRole(userRole) || redirectTo), 700); return;
@@ -46,11 +46,6 @@ export function SimpleRoleLogin({ roleLabel, roleIcon: RoleIcon, redirectTo, sto
               <label className="grid gap-1.5 text-sm"><span className="font-medium text-navy-deep">{configured ? "Email" : "Akun / Username"}</span><span className="relative"><User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden /><input autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="username" className="w-full rounded-lg border px-9 py-2.5 outline-none focus:border-royal" aria-invalid={state === "error"} /></span></label>
               <label className="grid gap-1.5 text-sm"><span className="font-medium text-navy-deep">Password</span><span className="relative"><Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden /><input type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="w-full rounded-lg border px-9 py-2.5 pr-10 outline-none focus:border-royal" aria-invalid={state === "error"} /><button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Sembunyikan password" : "Tampilkan password"} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-muted-foreground hover:text-navy-deep">{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></span></label>
               {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-              {configured && canSimulate && (
-                <button type="button" onClick={() => { setError(null); setCanSimulate(false); if (storageKey) { try { window.localStorage.setItem(storageKey, JSON.stringify(session ?? {})); } catch {} } setState("success"); setTimeout(() => router.push(redirectTo), 700); }} className="text-xs font-semibold text-royal underline">
-                  Lanjutkan mode simulasi UI (tanpa backend)
-                </button>
-              )}
               {configured && <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />}
               <button type="submit" disabled={state === "submitting"} className="inline-flex items-center justify-center gap-2 rounded-lg bg-royal px-4 py-2.5 text-sm font-bold text-white hover:bg-royal/90 disabled:opacity-60">{state === "submitting" ? <><Loader2 className="h-4 w-4 animate-spin" /> Memproses…</> : <>Masuk</>}</button>
               <div className="flex items-center justify-between text-xs"><Link href={helpHref ?? "/login"} className="text-royal hover:underline">Lupa password?</Link><span className="inline-flex items-center gap-1 text-muted-foreground"><HelpCircle className="h-3.5 w-3.5" /> Bantuan admin</span></div>
