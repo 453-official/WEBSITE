@@ -27,7 +27,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Akun Anda tidak memiliki akses ke aplikasi ini." }, { status: 403 });
   }
 
-  const back = new URL("https://453-official.github.io/E-PRESENSI/");
+  const back = new URL("https://453-official.github.io/SiKANDA-45-3/");
   back.searchParams.set("sso", "quick");
   return NextResponse.redirect(back);
 }
