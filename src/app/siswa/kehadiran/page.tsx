@@ -29,7 +29,7 @@ export default function Page() {
     </div>
     <section>
       <SectionTitle title="Kegiatan Terakhir" />
-      {acts.length === 0 ? <StudentEmpty title="Belum ada kegiatan" description="Keikutsertaan kegiatan dari E-PRESENSI akan tampil di sini." /> : (
+      {acts.length === 0 ? <StudentEmpty title="Belum ada kegiatan" description="Keikutsertaan kegiatan dari SiKANDA 45-3 akan tampil di sini." /> : (
         <Card className="border bg-white p-0"><ul className="divide-y divide-slate-100">{acts.map((act) => (
           <li key={act.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
             <span className="min-w-0">

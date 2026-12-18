@@ -20,11 +20,12 @@ export default async function Page() {
       url: url?.replace("lordboymobile-design.github.io", "453-official.github.io"),
     };
   });
-    const hasEpresensi = mapped.some((a) => /e-?presensi/i.test(a.name) || (a.url ?? "").toLowerCase().includes("github.io/e-presensi"));
+    // SiKANDA 45-3 (dulu E-PRESENSI): kenali dari registry portal, apa pun nama lamanya.
+    const hasSikanda = mapped.some((a) => /sikanda|e-?presensi/i.test(a.name) || (a.url ?? "").toLowerCase().includes("github.io/sikanda"));
   const apps = [
     { name: `${SITE.shortName} — Website & CMS`, description: "Situs resmi & dashboard sekolah", status: "terhubung" as const, url: undefined as string | undefined },
     ...mapped,
-    ...(hasEpresensi ? [] : [{ name: "E-PRESENSI", description: "Presensi elektronik sekolah", status: "terhubung" as const, url: "https://453-official.github.io/E-PRESENSI/" }]),
+    ...(hasSikanda ? [] : [{ name: "SiKANDA 45-3", description: "Sistem Informasi Kerja, Administrasi & Absensi", status: "terhubung" as const, url: "https://453-official.github.io/SiKANDA-45-3/" }]),
   ];
   return <PortalLogin apps={apps} ssoEnabled={ssoEnabled} />;
 }

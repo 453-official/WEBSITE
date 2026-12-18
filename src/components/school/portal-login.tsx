@@ -21,7 +21,7 @@ const LOGIN_ROLE_IDS: UserRole[] = ["administrator", "guru", "siswa"];
 // Aplikasi yang terhubung pada satu portal. Nama aplikasi resmi diisi administrator (Fase 2).
 const PORTAL_APPS: PortalApp[] = [
   { name: `${SITE.shortName} — Website & CMS`, description: "Situs resmi & dashboard sekolah", status: "terhubung" },
-  { name: "E-PRESENSI", description: "Presensi elektronik sekolah", status: "terhubung", url: "https://453-official.github.io/E-PRESENSI/" },
+  { name: "SiKANDA 45-3", description: "Sistem Informasi Kerja, Administrasi & Absensi", status: "terhubung", url: "https://453-official.github.io/SiKANDA-45-3/" },
 ];
 
 export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; ssoEnabled?: boolean } = {}) {

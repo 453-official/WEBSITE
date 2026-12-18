@@ -70,10 +70,10 @@ export function AttendanceStats() {
     <Card className="border bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="font-bold text-navy-deep">Statistik Kehadiran E-PRESENSI</h2>
+          <h2 className="font-bold text-navy-deep">Statistik Kehadiran SiKANDA 45-3</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
             Khusus pengguna login portal — tidak ditampilkan ke publik.
-            {stats?.source === "epresensi" && " Sumber: aplikasi E-PRESENSI."}
+            {stats?.source === "epresensi" && " Sumber: aplikasi SiKANDA 45-3."}
             {stats?.source === "portal" && " Sumber: database bersama portal."}
           </p>
         </div>

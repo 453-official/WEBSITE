@@ -73,7 +73,7 @@ export default function Page() {
       <Card className="flex flex-wrap items-center gap-3 border bg-cream p-4 text-sm">
         <FileBadge2 className="h-5 w-5 shrink-0 text-royal" aria-hidden />
         <p className="min-w-0 flex-1 text-muted-foreground">
-          Sertifikat dibuat dan diterbitkan melalui E-PRESENSI (SiKANDA 45-3), lalu tampil otomatis di sini untuk siswa yang bersangkutan.
+          Sertifikat dibuat dan diterbitkan melalui SiKANDA 45-3, lalu tampil otomatis di sini untuk siswa yang bersangkutan.
         </p>
         <Link href="/siswa/nilai" className="font-semibold text-royal hover:underline">
           Lihat nilai saya

@@ -28,7 +28,7 @@ export default function Page() {
       <Card className="border bg-white p-5 text-sm text-muted-foreground">Ringkasan rapor per mata pelajaran & capaian belajar akan tampil dari sistem. <span className="text-navy-deep">Catatan wali kelas:</span> {rep?.homeroomNote || "—"}</Card>
     </section>
     <section><SectionTitle title="Prestasi & Sertifikat" action={<Link href="/siswa/sertifikat" className="text-sm font-semibold text-royal hover:underline">Lihat semua sertifikat</Link>} />
-      {certs.length === 0 ? <StudentEmpty title="Belum ada sertifikat" description="Sertifikat dan prestasi dari E-PRESENSI akan tampil di halaman Sertifikat." /> : (
+      {certs.length === 0 ? <StudentEmpty title="Belum ada sertifikat" description="Sertifikat dan prestasi dari SiKANDA 45-3 akan tampil di halaman Sertifikat." /> : (
         <Card className="overflow-x-auto border bg-white p-0"><table className="w-full min-w-[520px] text-sm"><thead className="bg-cream"><tr><th className="px-4 py-2 text-left">Nomor</th><th className="px-4 py-2 text-left">Prestasi</th><th className="px-4 py-2 text-left">Tanggal Terbit</th></tr></thead><tbody>{certs.slice(0, 3).map((c) => <tr key={c.id} className="border-t"><td className="px-4 py-2 tabular-nums">{c.number || "-"}</td><td className="px-4 py-2 font-semibold text-navy-deep">{c.achievement}</td><td className="px-4 py-2">{c.issuedOn ? new Date(c.issuedOn).toLocaleDateString("id-ID") : "-"}</td></tr>)}</tbody></table></Card>
       )}
     </section>
