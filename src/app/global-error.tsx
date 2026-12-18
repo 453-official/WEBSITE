@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 /** Error global (root layout gagal dimuat): halaman mandiri bergaya pemberitahuan sistem. */
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
@@ -18,9 +20,9 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
             <button type="button" onClick={() => reset()} style={{ background: "#f59e42", color: "#0a1533", fontWeight: 700, border: 0, borderRadius: 12, padding: "12px 24px", cursor: "pointer", fontSize: 15 }}>
               Coba Lagi
             </button>
-            <a href="/" style={{ border: "1px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 600, borderRadius: 12, padding: "12px 24px", textDecoration: "none", fontSize: 15 }}>
+            <Link href="/" style={{ border: "1px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 600, borderRadius: 12, padding: "12px 24px", textDecoration: "none", fontSize: 15 }}>
               Kembali ke Beranda
-            </a>
+            </Link>
           </div>
         </main>
       </body>

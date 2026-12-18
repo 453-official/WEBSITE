@@ -17,6 +17,22 @@ export default function Page() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const pick = async (cat: Cat) => {
+    setBusy(cat.code); setError(null);
+    try {
+      const res = await fetch("/api/category/switch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: cat.code }),
+      });
+      if (!res.ok) throw new Error("gagal");
+      window.location.assign(cat.dashboard_path);
+    } catch {
+      setError("Gagal memilih kategori. Coba lagi atau hubungi administrator.");
+      setBusy(null);
+    }
+  };
+
   useEffect(() => {
     let cancelled = false;
     fetch("/api/category/me", { cache: "no-store" })
@@ -38,22 +54,6 @@ export default function Page() {
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const pick = async (cat: Cat) => {
-    setBusy(cat.code); setError(null);
-    try {
-      const res = await fetch("/api/category/switch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: cat.code }),
-      });
-      if (!res.ok) throw new Error("gagal");
-      window.location.assign(cat.dashboard_path);
-    } catch {
-      setError("Gagal memilih kategori. Coba lagi atau hubungi administrator.");
-      setBusy(null);
-    }
-  };
 
   return (
     <>

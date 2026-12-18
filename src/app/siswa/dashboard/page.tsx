@@ -227,8 +227,11 @@ export default function Page() {
   );
 }
 
+// Waktu acuan dihitung sekali saat modul dimuat (di luar render) agar render tetap murni.
+const LOADED_AT = Date.now();
+
 function AssignmentRow({ a }: { a: { id: string; title: string; subject: string; deadline: string; status: string } }) {
-  const overdue = a.status === "terlambat" || (a.status === "belum" && new Date(a.deadline).getTime() < Date.now());
+  const overdue = a.status === "terlambat" || (a.status === "belum" && new Date(a.deadline).getTime() < LOADED_AT);
   return (
     <li className="flex items-center gap-3 p-3">
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-orange-soft/15 text-orange-700"><ClipboardList className="h-4 w-4" aria-hidden /></span>

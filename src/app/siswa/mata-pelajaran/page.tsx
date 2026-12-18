@@ -6,9 +6,9 @@ import { StudentLoading, StudentEmpty, StudentError, SectionTitle } from "@/comp
 import { Card } from "@/components/ui/card";
 export default function Page() {
   const { data, loading, error, reload } = useStudent();
+  const session = useSessionProfile();
   if (loading) return <StudentLoading />; if (error) return <StudentError message={error} onRetry={reload} />;
   const subs = data?.subjects ?? [];
-  const session = useSessionProfile();
   const isAlumni = session?.activeCategoryCode === "ALUMNI";
   return (<div className="mx-auto max-w-5xl space-y-4">
     <SectionTitle title={isAlumni ? "Riwayat Pelajaran yang Ditempuh" : "Mata Pelajaran yang Kamu Ikuti"} />

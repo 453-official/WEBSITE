@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BadgeCheck, Camera, CheckCircle2, Clock3, Layers, Loader2, Lock, LogOut, MailWarning, Settings, ShieldAlert, Trash2 } from "lucide-react";
 import { USER_ROLES } from "@/types/roles";
@@ -294,7 +295,7 @@ export default function Page() {
               </Card>
 
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" asChild><a href="/">Kembali ke Website Utama</a></Button>
+                <Button variant="outline" asChild><Link href="/">Kembali ke Website Utama</Link></Button>
                 <Button variant="outline" onClick={logout}><LogOut className="h-4 w-4" aria-hidden /> Keluar</Button>
               </div>
             </div>

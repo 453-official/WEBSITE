@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/school/common";
 import { SITE } from "@/lib/site";
@@ -30,7 +31,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
             Coba Lagi
           </Button>
           <Button asChild variant="outline" className="border-white/30 text-white hover:bg-white/10">
-            <a href="/">Kembali ke Beranda</a>
+            <Link href="/">Kembali ke Beranda</Link>
           </Button>
         </div>
       </Container>

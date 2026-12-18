@@ -24,7 +24,7 @@ const SEED: RowItem[] = (() => {
   return out;
 })();
 
-let _n = 1;
+const _n = 1;
 
 export default function Page() {
   const [items, setItems] = useState<RowItem[]>(SEED);

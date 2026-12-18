@@ -9,9 +9,9 @@ import { Card } from "@/components/ui/card";
 export default function Page() { return <WaliShellRoute><Inner /></WaliShellRoute>; }
 function Inner() {
   const { data, loading, error, reload } = useWali(); const [q, setQ] = useState(""); const [filter, setFilter] = useState("semua");
-  if (loading) return <WaliLoading />; if (error) return <WaliError message={error} onRetry={reload} />;
   const students = data?.students ?? [];
   const filtered = useMemo(() => students.filter((s) => (s.name.toLowerCase().includes(q.toLowerCase()) || s.nis.includes(q)) && (filter === "semua" || (filter === "belum_nilai" && s.averageScore == null) || (filter === "tugas_kurang" && s.tasksSubmitted < s.tasksTotal))), [students, q, filter]);
+  if (loading) return <WaliLoading />; if (error) return <WaliError message={error} onRetry={reload} />;
   return (<div className="mx-auto max-w-6xl space-y-4">
     <WaliTitle title={`Daftar Siswa — ${data?.className ?? ""}`} />
     <div className="flex flex-wrap gap-2"><div className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama / NIS…" className="rounded-lg border py-2 pl-9 pr-3 text-sm" /></div><select value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-lg border px-3 py-2 text-sm"><option value="semua">Semua</option><option value="belum_nilai">Belum ada nilai</option><option value="tugas_kurang">Tugas kurang</option></select></div>

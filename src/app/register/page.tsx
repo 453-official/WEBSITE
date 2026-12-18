@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Building2, CheckCircle2, GraduationCap, Loader2, Lock, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { Container, PageHero } from "@/components/school/common";
 import { Button } from "@/components/ui/button";
@@ -105,8 +106,8 @@ export default function Page() {
               {hasGoogleSession ? messages.successGoogle : messages.successEmail}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <Button asChild><a href="/login">Login Sekarang</a></Button>
-              <Button asChild variant="outline"><a href="/">Kembali ke Beranda</a></Button>
+              <Button asChild><Link href="/login">Login Sekarang</Link></Button>
+              <Button asChild variant="outline"><Link href="/">Kembali ke Beranda</Link></Button>
             </div>
           </div>
         ) : (

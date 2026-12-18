@@ -52,7 +52,7 @@ async function fetchRealWaliData(classId: string, waliName: string, waliId: stri
   const attRows = (attRes.data ?? []) as Row[];
   const todayStr = new Date().toISOString().slice(0, 10);
 
-  let submittedByStudent = new Map<string, number>();
+  const submittedByStudent = new Map<string, number>();
   let tasksSubmittedTotal = 0;
   const assignmentIds = ((asgRes.data ?? []) as Row[]).map((a) => str(a.id));
   if (assignmentIds.length) {

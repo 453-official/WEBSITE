@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Home, LogOut, RefreshCw } from "lucide-react";
 import { useAutoLogout } from "@/hooks/use-auto-logout";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 /** Kembali ke website utama. */
 export function BackToSite({ className }: { className?: string }) {
-  return <a href="/" className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-cream ${className ?? ""}`}><Home className="h-4 w-4" aria-hidden /> Kembali ke website utama</a>;
+  return <Link href="/" className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-cream ${className ?? ""}`}><Home className="h-4 w-4" aria-hidden /> Kembali ke website utama</Link>;
 }
 
 /** Auto-logout pada tidak aktif + peringatan + perlu login ulang. */

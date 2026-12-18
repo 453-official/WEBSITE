@@ -63,21 +63,20 @@ export function RichTextEditor({ value, onChange, label = "Konten artikel" }: { 
     if (url) insertBlock(`<figure class="video"><a href="${url}">Video: ${url}</a>${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`);
   };
 
-  const tools: { icon: typeof Bold; label: string; run: () => void }[] = [
-    { icon: Undo2, label: "Undo", run: () => exec("undo") },
-    { icon: Redo2, label: "Redo", run: () => exec("redo") },
-    { icon: Heading1, label: "Heading 1", run: () => exec("formatBlock", "H1") },
-    { icon: Heading2, label: "Heading 2", run: () => exec("formatBlock", "H2") },
-    { icon: Heading3, label: "Heading 3", run: () => exec("formatBlock", "H3") },
-    { icon: Pilcrow, label: "Paragraf", run: () => exec("formatBlock", "P") },
-    { icon: Bold, label: "Bold", run: () => exec("bold") },
-    { icon: Italic, label: "Italic", run: () => exec("italic") },
-    { icon: List, label: "Daftar", run: () => exec("insertUnorderedList") },
-    { icon: ListOrdered, label: "Daftar bernomor", run: () => exec("insertOrderedList") },
-    { icon: Quote, label: "Kutipan", run: () => exec("formatBlock", "BLOCKQUOTE") },
-    { icon: LinkIcon, label: "Tautan", run: addLink },
-    { icon: ImageIcon, label: "Gambar (dari perangkat)", run: () => imageInputRef.current?.click() },
-    { icon: Video, label: "Video (dari perangkat)", run: () => videoInputRef.current?.click() },
+  // Metadata perintah saja: akses ref terjadi saat klik, bukan saat render.
+  const tools: { icon: typeof Bold; label: string; cmd: string; arg?: string }[] = [
+    { icon: Undo2, label: "Undo", cmd: "undo" },
+    { icon: Redo2, label: "Redo", cmd: "redo" },
+    { icon: Heading1, label: "Heading 1", cmd: "formatBlock", arg: "H1" },
+    { icon: Heading2, label: "Heading 2", cmd: "formatBlock", arg: "H2" },
+    { icon: Heading3, label: "Heading 3", cmd: "formatBlock", arg: "H3" },
+    { icon: Pilcrow, label: "Paragraf", cmd: "formatBlock", arg: "P" },
+    { icon: Bold, label: "Bold", cmd: "bold" },
+    { icon: Italic, label: "Italic", cmd: "italic" },
+    { icon: List, label: "Daftar", cmd: "insertUnorderedList" },
+    { icon: ListOrdered, label: "Daftar bernomor", cmd: "insertOrderedList" },
+    { icon: Quote, label: "Kutipan", cmd: "formatBlock", arg: "BLOCKQUOTE" },
+    { icon: LinkIcon, label: "Tautan", cmd: "createLink" },
   ];
 
   return (
@@ -85,7 +84,9 @@ export function RichTextEditor({ value, onChange, label = "Konten artikel" }: { 
       <input ref={imageInputRef} type="file" accept="image/*" className="hidden" aria-label="Unggah gambar dari perangkat" onChange={(e) => { void onImageFile(e.target.files?.[0]); e.target.value = ""; }} />
       <input ref={videoInputRef} type="file" accept="video/*" className="hidden" aria-label="Unggah video dari perangkat" onChange={(e) => { void onVideoFile(e.target.files?.[0]); e.target.value = ""; }} />
       <div className="flex flex-wrap items-center gap-1 border-b p-2" role="toolbar" aria-label="Alat editor">
-        {tools.map((t) => <Button key={t.label} type="button" variant="ghost" size="icon" aria-label={t.label} title={t.label} onClick={t.run} className="h-8 w-8"><t.icon className="h-4 w-4" /></Button>)}
+        {tools.map((t) => <Button key={t.label} type="button" variant="ghost" size="icon" aria-label={t.label} title={t.label} onClick={() => (t.cmd === "createLink" ? addLink() : exec(t.cmd, t.arg))} className="h-8 w-8"><t.icon className="h-4 w-4" /></Button>)}
+        <Button type="button" variant="ghost" size="icon" aria-label="Gambar (dari perangkat)" title="Gambar (dari perangkat)" onClick={() => imageInputRef.current?.click()} className="h-8 w-8"><ImageIcon className="h-4 w-4" /></Button>
+        <Button type="button" variant="ghost" size="icon" aria-label="Video (dari perangkat)" title="Video (dari perangkat)" onClick={() => videoInputRef.current?.click()} className="h-8 w-8"><Video className="h-4 w-4" /></Button>
         <span className="mx-1 h-5 w-px bg-border" aria-hidden />
         <Button type="button" variant="ghost" size="sm" aria-pressed={preview} onClick={() => setPreview((p) => !p)}><Eye className="h-4 w-4" /> {preview ? "Edit" : "Preview"}</Button>
         <Button type="button" variant="ghost" size="sm" onClick={() => insertBlock("<p></p>")}><Code className="h-4 w-4" /> HTML</Button>
