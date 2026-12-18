@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { Bell, GraduationCap, Home, CalendarDays, BookOpen, ClipboardList, Award, BarChart3, HelpCircle, Megaphone, Settings, LogOut, PenLine } from "lucide-react";
+import { Bell, FileBadge2, GraduationCap, Home, CalendarDays, BookOpen, ClipboardList, Award, BarChart3, HelpCircle, Megaphone, Settings, LogOut, PenLine } from "lucide-react";
 import type { Student } from "@/types/student";
 import { cn } from "@/lib/utils";
 import { SessionGuard } from "@/components/layout/session-guard";
@@ -22,6 +22,7 @@ const NAV = [
   { label: "Kuis", href: "/siswa/kuis", icon: HelpCircle, short: "Kuis" },
   { label: "Nilai", href: "/siswa/nilai", icon: Award, short: "Nilai" },
   { label: "Kehadiran", href: "/siswa/kehadiran", icon: BarChart3, short: "Hadir" },
+  { label: "Sertifikat", href: "/siswa/sertifikat", icon: FileBadge2, short: "Sertifikat" },
   { label: "Karya & Artikel", href: "/siswa/karya", icon: PenLine, short: "Karya" },
   { label: "Pengumuman", href: "/siswa/pengumuman", icon: Megaphone, short: "Info" },
   { label: "Pengaturan", href: "/siswa/pengaturan", icon: Settings, short: "Setelan" },
@@ -39,7 +40,7 @@ export function StudentShell({ student, children, notifications = 0 }: { student
   // Alumni hanya melihat arsip personalnya (ringkasan, riwayat pelajaran/nilai, pengaturan) —
   // tanpa jadwal, tugas, karya, kehadiran berjalan, dan pengumuman kegiatan sekolah.
   const isAlumni = session?.activeCategoryCode === "ALUMNI";
-  const navItems = (isAlumni ? NAV.filter((n) => ["/siswa/dashboard", "/siswa/mata-pelajaran", "/siswa/nilai", "/siswa/pengaturan"].includes(n.href)) : NAV).map((n) =>
+  const navItems = (isAlumni ? NAV.filter((n) => ["/siswa/dashboard", "/siswa/mata-pelajaran", "/siswa/nilai", "/siswa/sertifikat", "/siswa/pengaturan"].includes(n.href)) : NAV).map((n) =>
     isAlumni && n.href === "/siswa/mata-pelajaran" ? { ...n, label: "Riwayat Pelajaran", short: "Riwayat" } : n,
   );
   const quickItems = navItems.filter((n) => n.href !== "/siswa/pengaturan").slice(0, 4);
