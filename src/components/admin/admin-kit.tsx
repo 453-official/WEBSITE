@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Archive, Copy, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
+import { Archive, Copy, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { createMockCollection, uid } from "@/lib/services/mock-store";
 import { StatusBadge } from "@/components/school/common";
 import type { ContentStatus } from "@/types";
@@ -212,7 +212,6 @@ export function AdminCrud<T extends { id: string } & Record<string, unknown>>({ 
           <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Cari…" aria-label="Cari konten" className="w-full rounded-lg border bg-white py-2 pl-9 pr-3 text-sm" />
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" title="Impor (simulasi)"><Upload className="h-4 w-4" /> Impor</Button>
           <Button size="sm" onClick={openNew}><Plus className="h-4 w-4" /> {config.addLabel ?? "Tambah"}</Button>
         </div>
       </div>
