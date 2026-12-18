@@ -61,7 +61,16 @@ export default function Page() {
     finally { setHistoryBusy(false); }
   }, []);
 
-  useEffect(() => { if (isSupabaseConfigured()) void loadHistory(); }, [loadHistory]);
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let active = true;
+    (async () => {
+      await loadHistory();
+      if (!active) return;
+    })();
+    return () => { active = false; };
+    // loadHistory membaca data lalu setState setelah await, bukan sinkron di body effect.
+  }, [loadHistory]);
 
   const preview = useMemo(() => (csv ? parsePeopleCsv(csv) : { rows: [], errors: [], headers: [] }), [csv]);
 

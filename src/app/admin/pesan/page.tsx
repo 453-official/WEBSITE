@@ -24,7 +24,16 @@ export default function Page() {
     else setRows((data ?? []) as MessageRow[]);
   };
 
-  useEffect(() => { if (configured) { void refresh().finally(() => setLoading(false)); } }, [configured]);
+  useEffect(() => {
+    if (!configured) return;
+    let active = true;
+    (async () => {
+      await refresh();
+      if (active) setLoading(false);
+    })();
+    return () => { active = false; };
+    // refresh membaca data lalu setState setelah await, bukan sinkron di body effect.
+  }, [configured]);
 
   const patch = async (row: MessageRow, p: Partial<MessageRow>) => {
     setBusyId(row.id); setError(null);

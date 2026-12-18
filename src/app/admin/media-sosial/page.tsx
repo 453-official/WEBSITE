@@ -120,7 +120,15 @@ export default function Page() {
     finally { setSyncing(false); }
   };
 
-  useEffect(() => { void loadStories(); }, []);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      await loadStories();
+      if (!active) return;
+    })();
+    return () => { active = false; };
+    // loadStories membaca data lalu setState setelah await, bukan sinkron di body effect.
+  }, []);
 
   const publishStory = async () => {
     const file = storyFileRef.current?.files?.[0];

@@ -34,7 +34,15 @@ export default function Page() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      await load();
+      if (!active) return;
+    })();
+    return () => { active = false; };
+    // load membaca data lalu setState setelah await, bukan sinkron di body effect.
+  }, [load]);
 
   useEffect(() => {
     getJsonSetting<{ ssoEnabled?: boolean }>("site_settings")

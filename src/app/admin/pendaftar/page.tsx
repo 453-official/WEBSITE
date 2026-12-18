@@ -31,7 +31,16 @@ export default function Page() {
     else setRows((data ?? []) as SubmissionRow[]);
   };
 
-  useEffect(() => { if (configured) { void refresh().finally(() => setLoading(false)); } }, [configured]);
+  useEffect(() => {
+    if (!configured) return;
+    let active = true;
+    (async () => {
+      await refresh();
+      if (active) setLoading(false);
+    })();
+    return () => { active = false; };
+    // refresh membaca data lalu setState setelah await, bukan sinkron di body effect.
+  }, [configured]);
 
   const setStatus = async (row: SubmissionRow, status: string) => {
     setBusyId(row.id); setError(null);
@@ -87,7 +96,6 @@ export default function Page() {
       if (!cancelled && entries.length) setSignedUrls((prev) => ({ ...prev, ...Object.fromEntries(entries) }));
     })();
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, configured]);
 
   return (<><AdminPageHeader title="Pendaftar PPDB" description="Data formulir pendaftaran PPDB yang masuk dari situs. Hanya admin yang dapat melihat dan mengubah statusnya." />

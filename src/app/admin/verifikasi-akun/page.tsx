@@ -62,7 +62,15 @@ export default function Page() {
     setPrimary(prim);
   };
 
-  useEffect(() => { void refresh().finally(() => setLoading(false)); }, []);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      await refresh();
+      if (active) setLoading(false);
+    })();
+    return () => { active = false; };
+    // refresh membaca data lalu setState setelah await, bukan sinkron di body effect.
+  }, []);
 
   const act = async (userId: string, action: string) => {
     setBusyId(userId); setError(null); setSavedId(null);

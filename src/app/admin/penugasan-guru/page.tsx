@@ -40,7 +40,15 @@ export default function Page() {
     })));
   };
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      await load();
+      if (!active) return;
+    })();
+    return () => { active = false; };
+    // load membaca data lalu setState setelah await, bukan sinkron di body effect.
+  }, []);
 
   const linkAccount = async () => {
     if (!teacherId || !profileId) { setMsg("Pilih data guru dan akun login terlebih dahulu."); return; }

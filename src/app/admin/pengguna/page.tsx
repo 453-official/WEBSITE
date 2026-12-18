@@ -48,7 +48,16 @@ export default function Page() {
     setClassOptions(((cls ?? []) as { id: string; name: string }[]).map((c) => ({ id: c.id, label: c.name })));
   };
 
-  useEffect(() => { if (configured) { void refresh().finally(() => setLoading(false)); } }, [configured]);
+  useEffect(() => {
+    if (!configured) return;
+    let active = true;
+    (async () => {
+      await refresh();
+      if (active) setLoading(false);
+    })();
+    return () => { active = false; };
+    // refresh membaca data lalu setState setelah await, bukan sinkron di body effect.
+  }, [configured]);
 
   const patchRow = (id: string, patch: Partial<ProfileRow>) => setRows((arr) => arr.map((r) => (r.id === id ? { ...r, ...patch } : r)));
 
