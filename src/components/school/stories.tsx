@@ -25,7 +25,7 @@ export function StoriesSection({ stories }: { stories: StoryItem[] }) {
     const id = new URLSearchParams(window.location.search).get("story");
     if (!id) return;
     const idx = stories.findIndex((s) => s.id === id);
-    if (idx >= 0) setOpenIndex(idx);
+    if (idx >= 0) queueMicrotask(() => setOpenIndex(idx));
   }, [stories]);
 
   if (stories.length === 0) return null;
@@ -169,8 +169,15 @@ export function StoryViewer({
     }
   }, [story]);
 
-  // Reset per cerita saat berpindah (pola lama komponen ini).
-  useEffect(() => { setProgress(0); setPaused(false); }, [index, story?.id]);
+  // Reset per cerita saat berpindah: menyesuaikan state saat nilai berubah
+  // (pola resmi React) alih-alih setState sinkron di dalam effect.
+  const storyKey = `${index}:${story?.id ?? ""}`;
+  const [lastStoryKey, setLastStoryKey] = useState(storyKey);
+  if (lastStoryKey !== storyKey) {
+    setLastStoryKey(storyKey);
+    setProgress(0);
+    setPaused(false);
+  }
 
   useEffect(() => {
     if (paused || isVideo) return;

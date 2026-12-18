@@ -70,11 +70,15 @@ export function SiteHeader({ nav }: { nav?: NavItem[] } = {}) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
+  // Tutup menu saat rute berubah: menyesuaikan state saat prop berubah
+  // (pola resmi React) alih-alih setState sinkron di dalam effect.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
     setMobileOpen(false);
     setOpenMenu(null);
     setMobileMenu(null);
-  }, [pathname]);
+  }
 
   // Keyboard shortcut: Cmd/Ctrl + K opens global search
   useEffect(() => {

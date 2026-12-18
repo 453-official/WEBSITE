@@ -39,8 +39,8 @@ export function PwaInstallChip() {
     const ua = window.navigator.userAgent || "";
     const isIos = /iphone|ipad|ipod/i.test(ua) && !(window.navigator as unknown as { standalone?: boolean }).standalone;
     if (isIos) {
-      setIosHint(true);
-      setVisible(true);
+      // setState ditunda ke microtask: bukan sinkron di body effect.
+      queueMicrotask(() => { setIosHint(true); setVisible(true); });
     }
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);

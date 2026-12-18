@@ -33,7 +33,15 @@ export default function Inner() {
     } catch (e) { setLoadError(e instanceof Error ? e.message : "Gagal memuat kuis."); }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      await load();
+      if (!active) return;
+    })();
+    return () => { active = false; };
+    // load membaca data lalu setState setelah await, bukan sinkron di body effect.
+  }, [load]);
 
   if (loading) return <StudentLoading label="Memuat kuis…" />;
   if (error) return <StudentError message={error} onRetry={reload} />;

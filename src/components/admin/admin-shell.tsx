@@ -59,9 +59,13 @@ function AdminNotifications() {
   }, []);
 
   useEffect(() => {
-    void load();
+    let active = true;
+    (async () => {
+      await load();
+      if (!active) return;
+    })();
     const t = setInterval(() => { void load(); }, 60000);
-    return () => clearInterval(t);
+    return () => { active = false; clearInterval(t); };
   }, [load]);
 
   useEffect(() => {

@@ -18,7 +18,11 @@ export default function Page() {
   const [error, setError] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
-  useEffect(() => { setOrigin(window.location.origin); }, []);
+  useEffect(() => {
+    // Origin browser dibaca setelah mount (hindari hydration mismatch);
+    // setState lewat microtask agar tidak sinkron di body effect.
+    queueMicrotask(() => setOrigin(window.location.origin));
+  }, []);
 
   useEffect(() => {
     getFirstRow<Record<string, unknown>>("ppdb_settings").then(({ id, row }) => {

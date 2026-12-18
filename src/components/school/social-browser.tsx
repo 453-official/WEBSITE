@@ -31,7 +31,7 @@ export function SocialBrowser({ accounts, posts, stories = [] }: { accounts: Soc
     const id = new URLSearchParams(window.location.search).get("story");
     if (!id) return;
     const idx = stories.findIndex((s) => s.id === id);
-    if (idx >= 0) setOpenStoryIndex(idx);
+    if (idx >= 0) queueMicrotask(() => setOpenStoryIndex(idx));
   }, [stories]);
 
   const filtered = useMemo(

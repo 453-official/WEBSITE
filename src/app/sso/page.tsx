@@ -64,7 +64,15 @@ export default function Page() {
     finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      await load();
+      if (!active) return;
+    })();
+    return () => { active = false; };
+    // load membaca data lalu setState setelah await, bukan sinkron di body effect.
+  }, [load]);
 
   const ownLanding = user ? landingForRole(user.role) : "/login";
 

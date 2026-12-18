@@ -77,9 +77,7 @@ export function SocialAccountViewer({ accounts, newPlatforms = [] }: { accounts:
   const [activeId, setActiveId] = useState<string | null>(available[0]?.id ?? null);
   const active = available.find((a) => a.id === activeId) ?? available[0] ?? null;
 
-  useEffect(() => {
-    if (!active && available[0]) setActiveId(available[0].id);
-  }, [active, available]);
+  // `active` sudah jatuh ke available[0]; tidak perlu effect penyelaras.
 
   if (available.length === 0) {
     return <p className="text-sm text-muted-foreground">Belum ada akun media sosial resmi yang dikonfirmasi.</p>;

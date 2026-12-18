@@ -34,7 +34,8 @@ export function AnimatedCounter({
       typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (reduceMotion) {
-      setDisplay(value);
+      // Tampilkan nilai akhir tanpa animasi; ditunda ke microtask (bukan sinkron di effect).
+      queueMicrotask(() => setDisplay(value));
       return;
     }
 

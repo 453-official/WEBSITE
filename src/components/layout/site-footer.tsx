@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { MapPin, Mail, Phone, MessageCircle, Music2 } from "lucide-react";
 import { Facebook, Instagram, Youtube } from "@/components/school/brand-icons";
@@ -14,8 +14,8 @@ export function SiteFooter({ nav, contact, socialAccounts = [] }: { nav?: NavIte
   const items = nav && nav.length ? nav : (NAV_ITEMS as NavItem[]);
   const pathname = usePathname();
   const hidden = pathname?.startsWith("/admin") || pathname?.startsWith("/login") || pathname?.startsWith("/siswa") || pathname?.startsWith("/wali-kelas") || pathname?.startsWith("/kepala-sekolah") || pathname?.startsWith("/guru");
-  const [year, setYear] = useState<number | null>(null);
-  useEffect(() => setYear(new Date().getFullYear()), []);
+  // Inisialisasi malas: nilai dibaca sekali saat mount, bukan lewat setState di effect.
+  const [year] = useState(() => new Date().getFullYear());
   const addressLine = `${SITE.address.street}, Ds. ${SITE.address.kelurahan}, Kec. ${SITE.address.kecamatan}, ${SITE.address.kota}, ${SITE.address.provinsi} ${SITE.address.postalCode}`;
 
   if (hidden) return null;

@@ -60,7 +60,9 @@ export function AccountMenu({ loginPath = "/login", fallback = null }: { loginPa
 
   useEffect(() => {
     let cancelled = false;
-    setPushSupportedState(pushSupported());
+    // Nilai browser dibaca setelah mount; setState dibungkus callback async
+    // agar tidak memicu render berantai di dalam body effect.
+    queueMicrotask(() => { if (!cancelled) setPushSupportedState(pushSupported()); });
     void getExistingSubscription().then((sub) => { if (!cancelled) setPushOn(Boolean(sub)); }).catch(() => { if (!cancelled) setPushOn(false); });
     return () => { cancelled = true; };
   }, []);

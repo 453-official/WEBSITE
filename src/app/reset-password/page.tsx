@@ -21,9 +21,9 @@ export default function Page() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) { setChecked(true); return; }
+    if (!isSupabaseConfigured()) { queueMicrotask(() => setChecked(true)); return; }
     const sb = createClient();
-    if (!sb) { setChecked(true); return; }
+    if (!sb) { queueMicrotask(() => setChecked(true)); return; }
     let cancelled = false;
     void sb.auth.getSession().then(({ data }) => { if (!cancelled) { setSession(data.session); setChecked(true); } });
     const { data: sub } = sb.auth.onAuthStateChange((_event, s) => { setSession(s); setChecked(true); });
