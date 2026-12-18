@@ -18,10 +18,18 @@ User: "lakukan, tapi untuk domain menyusul." **Domain/DNS/env kredensial diakhir
 ## Baru ditambah (Fase 2 lanjutan)
 - **Supabase Auth nyata** (`@supabase/ssr`): `sign-in.ts`, `/auth/callback`, login pakai email+password, peran dari **profil server**, fallback **mode simulasi**, `clearSession`+`signOut`. 
 - **Route guard diperketat**: `NEXT_PUBLIC_AUTH_ENFORCE=true`, RBAC server, blokir `admin_pengelola` rute sistem, `active`, **bukan `eyJ`**. 
-- **Deploy Cloudflare** `docs/CLOUDFLARE-DEPLOY.md` + `open-next.config.ts`, `wrangler.jsonc`, `@opennextjs/cloudflare`, script `build:cf/preview:cf/deploy:cf`. (build OpenNext & dry-run OK; **belum deploy live**.)
+- **Deploy Cloudflare** `docs/CLOUDFLARE-DEPLOY.md` + `open-next.config.ts`, `wrangler.jsonc`, `@opennextjs/cloudflare`, script `build:cf/preview:cf/deploy:cf`. (**Sudah live** di Worker `website-453-official`, domain `https://smp45-3kdp.web.id`.)
+- **CI** `.github/workflows/ci.yml`: `npm ci` → lint → test (Vitest) → build pada push/PR ke `main`, **tanpa deploy**. Tes: `src/lib/sso.test.ts`, `src/lib/sanitize.test.ts`, `src/lib/services/content-adapters.test.ts`.
 
-## Belum (butuh kredensial/infrastruktur admin — **tidak diarang**)
-- Project **Supabase** nyata + **migrasi** + **seed data resmi** + **RLS aktif** + **Storage**. **Domain/DNS/env (menyusul).**
+## Status deploy terverifikasi (18 Desember 2026)
+- **Live**: portal di `https://smp45-3kdp.web.id` (Cloudflare Worker `website-453-official`) dan SiKANDA 45-3 di `https://453-official.github.io/SiKANDA-45-3/`.
+- **`NEXT_PUBLIC_AUTH_ENFORCE=true` di produksi: TERVERIFIKASI** lewat perilaku: `/admin` → 307 ke `/admin/login?next=%2Fadmin`, `/siswa/dashboard` → 307 ke `/login?next=…`, `/guru/dashboard` → 307 ke `/guru/login?next=…`.
+- **`SSO_TOKEN_SECRET` terisi di produksi: TIDAK BISA DICEK dari sesi ini** (secret server Cloudflare, tidak ada kredensial dasbor). Sejak `src/lib/sso.ts` diperketat, SSO **gagal tertutup** bila kosong: `/api/sso/*` akan error jelas, bukan memakai kunci Supabase/dev. Wajib dipastikan terisi di `wrangler secret` sebelum mengandalkan SSO.
+- **Database**: Supabase `kcckbicnvfoznynkttjd` dengan migrasi `0001`–`0030` (RLS aktif, Storage, Auth nyata, Turnstile, push).
+- **SSO ke SiKANDA**: OAuth 2.0 Authorization Code + PKCE S256; tombol peralihan dari dashboard portal berfungsi.
+
+## Belum (butuh kredensial/infrastruktur admin)
+- **Seed data resmi** lengkap (konten sebagian masih kosong: fasilitas/prestasi/program/album = 0; isi lewat dashboard admin).
 - **SSO/OIDC nyata** (IdP), 2FA, captcha, reset email, session revocation server. (Struktur `docs/PORTAL-SSO.md`.)
 - **Sinkronisasi aplikasi lain** nyata (token server, webhook, cron, pemetaan, idempotensi). 
 - **Media sosial API** + OAuth + token. 
@@ -31,4 +39,4 @@ User: "lakukan, tapi untuk domain menyusul." **Domain/DNS/env kredensial diakhir
 Saat siap, saya minta via **secret card** (`openchamber_secret`), **bukan di chat**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, token media sosial. **Domain menyusul.**
 
 ## Catatan kejujuran
-Fase 1 UI tetap jalan **tanpa** kredensial. Backend scaffolding **belum diuji terhadap project Supabase live** (tidak ada kredensial & domain). **Tidak ada data resmi dikarang.**
+Fase 1 UI tetap jalan **tanpa** kredensial. Backend sudah terhubung ke project Supabase live dan dipakai produksi; yang belum adalah kelengkapan data resmi dan beberapa integrasi (Drive OAuth consent, pindah database E-PRESENSI ke portal). **Tidak ada data resmi dikarang.**
