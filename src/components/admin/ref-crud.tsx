@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -54,7 +54,7 @@ export function RefCrud({ table, title, description, fields, orderBy, searchKeys
   };
   const [form, setForm] = useState<Form>(emptyForm);
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     const sb = createClient();
     if (!sb) return;
     let q = sb.from(table).select("*");
@@ -62,9 +62,18 @@ export function RefCrud({ table, title, description, fields, orderBy, searchKeys
     const { data, error: err } = await q;
     if (err) setError(err.message);
     else setRows((data ?? []) as Row[]);
-  };
+  }, [table, orderBy]);
 
-  useEffect(() => { if (configured) { void refresh().finally(() => setLoading(false)); } }, [configured]);
+  useEffect(() => {
+    if (!configured) return;
+    let active = true;
+    (async () => {
+      await refresh();
+      if (active) setLoading(false);
+    })();
+    return () => { active = false; };
+    // refresh membaca data lalu setState setelah await, bukan sinkron di body effect.
+  }, [configured, refresh]);
 
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase();

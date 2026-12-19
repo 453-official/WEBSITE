@@ -34,7 +34,15 @@ export function MfaSettingsCard() {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      await load();
+      if (!active) return;
+    })();
+    return () => { active = false; };
+    // load membaca data lalu setState setelah await, bukan sinkron di body effect.
+  }, []);
 
   const startEnroll = async () => {
     setBusy(true); setError(null); setMessage(null);
