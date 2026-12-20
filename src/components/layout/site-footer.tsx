@@ -131,7 +131,7 @@ export function SiteFooter({ nav, contact, socialAccounts = [] }: { nav?: NavIte
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-300 sm:flex-row sm:px-6 lg:px-8">
-          <p>© {year ?? ""} {SITE.name}. Hak cipta dilindungi. Di bawah {SITE.foundation}.</p>
+          <p>© {year ?? ""} {SITE.name}. Hak cipta dilindungi. Di bawah {SITE.foundation}. <span className="text-slate-400">· Dikembangkan oleh M. Khasan Bisri</span></p>
           <p>Website resmi · {SITE.npsnPlaceholder}</p>
         </div>
       </div>
