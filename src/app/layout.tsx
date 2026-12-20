@@ -86,7 +86,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // mengarahkan halaman publik ke /maintenance); Super Administrator tetap melihat situs penuh.
   const showChrome = !maintenance || (await isSuperAdminSession());
   return (
-    <html lang="id" className={`${inter.variable} ${jakarta.variable} h-full antialiased`}>
+    <html lang="id" className={`${inter.variable} ${jakarta.variable} h-full overflow-x-clip antialiased`}>
       <body className="min-h-screen flex flex-col overflow-x-clip bg-background text-foreground">
         {/* Terapkan preferensi mode gelap sebelum render agar tidak berkedip. Default terang. */}
         <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('smp453-theme')==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}" }} />
