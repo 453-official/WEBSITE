@@ -1,6 +1,6 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2",
-  "apkUrl": "https://smp45-3kdp.web.id/apk/SMP45-3-Portal-v1.2.apk",
-  "notes": "Ikon logo sekolah baru dan pembaruan versi. Konten web selalu terbaru saat dibuka."
+  "versionCode": 4,
+  "versionName": "1.3",
+  "apkUrl": "https://smp45-3kdp.web.id/apk/SMP45-3-Portal-v1.3.apk",
+  "notes": "Perbaikan kompatibilitas Android modern (minSdk 24, targetSdk 35) dan tampilan responsif; ikon logo sekolah. Konten web selalu terbaru saat dibuka."
 }
