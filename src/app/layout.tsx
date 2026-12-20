@@ -87,7 +87,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const showChrome = !maintenance || (await isSuperAdminSession());
   return (
     <html lang="id" className={`${inter.variable} ${jakarta.variable} h-full antialiased`}>
-      <body className="min-h-screen flex flex-col bg-background text-foreground">
+      <body className="min-h-screen flex flex-col overflow-x-clip bg-background text-foreground">
         {/* Terapkan preferensi mode gelap sebelum render agar tidak berkedip. Default terang. */}
         <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('smp453-theme')==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}" }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-navy-deep focus:shadow-lg">
