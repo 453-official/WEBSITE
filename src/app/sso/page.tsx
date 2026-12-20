@@ -90,7 +90,7 @@ export default function Page() {
         ) : error ? (
           <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-center text-sm text-red-700">{error}</p>
         ) : (
-          <div className="grid gap-4">
+          <div className="grid grid-cols-1 gap-4">
             {!ssoEnabled && (
               <p role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-center text-sm font-semibold text-amber-900">
                 Login SSO saat ini <strong>dinonaktifkan oleh administrator</strong>. Aplikasi internal di bawah tetap dapat diakses dengan sesi portal Anda.
@@ -105,7 +105,7 @@ export default function Page() {
               ) : apps.length === 0 ? (
                 <p className="mt-3 rounded-xl bg-cream p-4 text-sm text-muted-foreground">Belum ada aplikasi eksternal yang terhubung. Administrator mendaftarkannya dari Admin → Aplikasi Terhubung (Portal SSO).</p>
               ) : (
-                <ul className="mt-3 grid gap-2">
+                <ul className="mt-3 grid grid-cols-1 gap-2">
                   {apps.map((app) => {
                     const connected = app.status === "terhubung";
                     const canStart = connected && app.redirect_uris.length > 0;
@@ -151,7 +151,7 @@ export default function Page() {
             <section aria-label="Aplikasi internal sekolah" className="rounded-2xl border bg-white p-5 shadow-sm">
               <h2 className="flex items-center gap-2 font-bold text-navy-deep"><LayoutGrid className="h-5 w-5 text-royal" aria-hidden /> Aplikasi Internal Sekolah</h2>
               <p className="mt-1 text-sm text-muted-foreground">Website, dashboard admin, dan portal pengguna memakai sesi login yang sama — tidak perlu masuk lagi bila sesi masih aktif.</p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <Link href={ownLanding} className="flex items-center justify-between gap-2 rounded-xl border bg-cream px-4 py-3 font-semibold text-navy-deep transition hover:border-royal/40 hover:text-royal">
                   <span>{user ? `Dashboard saya${user.role ? ` (${user.role})` : ""}` : "Masuk Portal Akun"}</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
