@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const POIN: [string, string][] = [
   ["Data yang diproses", "Data yang Anda kirim (formulir kontak, pendaftaran PPDB seperti nama, kontak, dan dokumen), data akun portal (nama, email, peran), serta data akademik/kehadiran yang ditampilkan kepada pemilik akun."],
   ["Penggunaan", "Informasi sekolah, PPDB, portal siswa/guru, dan SSO ke aplikasi sekolah (SiKANDA)."],
-  ["Penyimpanan", "Basis data sekolah (Supabase) dengan akses berbasis peran dan koneksi HTTPS."],
+  ["Penyimpanan", "Basis data sekolah dengan akses berbasis peran dan koneksi HTTPS."],
   ["Berbagi", "Data tidak dijual ke pihak ketiga; aplikasi sekolah terhubung hanya melalui SSO atas persetujuan Anda."],
   ["Data peserta didik", "Hanya ditampilkan kepada siswa/keluarga yang berhak dan staf berwenang."],
   ["Hak Anda", "Minta koreksi atau penghapusan data melalui kontak sekolah."],
