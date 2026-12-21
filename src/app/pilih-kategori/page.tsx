@@ -17,6 +17,13 @@ export default function Page() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Tujuan lanjutan (mis. alur SSO) dibawa lewat ?next= bila ada.
+  const nextParam = (): string => {
+    if (typeof window === "undefined") return "";
+    const raw = new URLSearchParams(window.location.search).get("next") ?? "";
+    return raw.startsWith("/") && !raw.startsWith("//") ? raw : "";
+  };
+
   const pick = async (cat: Cat) => {
     setBusy(cat.code); setError(null);
     try {
@@ -26,7 +33,7 @@ export default function Page() {
         body: JSON.stringify({ code: cat.code }),
       });
       if (!res.ok) throw new Error("gagal");
-      window.location.assign(cat.dashboard_path);
+      window.location.assign(nextParam() || cat.dashboard_path);
     } catch {
       setError("Gagal memilih kategori. Coba lagi atau hubungi administrator.");
       setBusy(null);
@@ -43,6 +50,14 @@ export default function Page() {
         setName(d.user.name ?? "");
         const cats = (d.categories ?? []) as Cat[];
         setCategories(cats);
+        // Kategori aktif sudah dipilih sebelumnya (cookie): jangan tampilkan
+        // pemilih lagi di setiap alur SSO; langsung lanjut.
+        const activeCode = typeof d.activeCode === "string" ? d.activeCode : null;
+        const activeCat = activeCode ? cats.find((c) => c.code === activeCode) : undefined;
+        if (activeCat) {
+          router.replace(nextParam() || activeCat.dashboard_path);
+          return;
+        }
         if (cats.length === 1) {
           await pick(cats[0]);
         } else if (cats.length === 0) {

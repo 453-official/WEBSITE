@@ -55,5 +55,8 @@ export async function GET() {
     },
     categories,
     activeCategory: active,
+    // Nilai cookie sesungguhnya (null bila belum dipilih): pemanggil dapat
+    // membedakan "sudah memilih" dari sekadar fallback is_primary/urutan.
+    activeCode: activeCode && categories.some((c) => c.code === activeCode) ? activeCode : null,
   });
 }

@@ -98,11 +98,12 @@ export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; s
         const guruCats = cats.filter((c) => c.legacy_role === "guru");
         // Jika datang dari alur SSO (next=/api/sso/authorize?... atau /sso), lanjutkan ke tujuan itu.
         if (nextPath) {
-          if (guruCats.length) {
-            const primaryGuru = guruCats.find((c) => c.isPrimary) ?? guruCats[0];
-            await fetch("/api/category/switch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: primaryGuru.code }) }).catch(() => {});
-          } else if (cats.length === 1) {
-            await fetch("/api/category/switch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: cats[0].code }) }).catch(() => {});
+          // Satu kali login: tetapkan kategori aktif (guru diutamakan, selain itu
+          // primary/pertama) lalu langsung kembali ke tujuan SSO. Pemilih kategori
+          // tidak ditampilkan di tengah alur.
+          const preferred = guruCats.length ? (guruCats.find((c) => c.isPrimary) ?? guruCats[0]) : (cats.find((c) => c.isPrimary) ?? cats[0]);
+          if (preferred) {
+            await fetch("/api/category/switch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: preferred.code }) }).catch(() => {});
           }
           window.location.assign(nextPath);
           return;

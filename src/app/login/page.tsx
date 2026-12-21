@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { PortalLogin } from "@/components/school/portal-login";
 import { SITE } from "@/lib/site";
 import { isSsoEnabled, loadAllSsoApps } from "@/lib/sso-app";
+import { createServerSupabase } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Masuk — Portal Akun Terpadu", description: "Masuk ke akun portal SMP Empat Lima 3 Kedungpring.", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  // Sudah punya sesi + ada tujuan: jangan tampilkan layar login lagi.
+  const nextRaw = (await searchParams).next ?? "";
+  const next = nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "";
+  if (next) {
+    const sb = await createServerSupabase();
+    const { data: { user } } = sb ? await sb.auth.getUser() : { data: { user: null } };
+    if (user) redirect(next);
+  }
   const [ssoEnabled, dbApps] = await Promise.all([
     isSsoEnabled().catch(() => true),
     loadAllSsoApps().catch(() => []),
