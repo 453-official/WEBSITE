@@ -15,6 +15,7 @@ import { createHash } from "node:crypto";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { signSsoToken, verifySsoToken } from "@/lib/sso";
 import { appClientId, isSsoEnabled, loadSsoApp } from "@/lib/sso-app";
+import { orderCategoriesWithPrimary, resolvePrimaryCategory } from "@/lib/sso-access";
 
 /**
  * Portal SSO — langkah token: menukar authorization code (+ PKCE verifier)
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
     return json({ error: "code, client_id, redirect_uri, dan code_verifier wajib diisi." }, 400);
   }
 
-  const payload = verifySsoToken<{ sub?: string; client_id?: string; redirect_uri?: string; code_challenge?: string; scope?: string; purpose?: string }>(code);
+  const payload = verifySsoToken<{ sub?: string; client_id?: string; redirect_uri?: string; code_challenge?: string; scope?: string; primary?: string; purpose?: string }>(code);
   if (!payload || payload.purpose !== "sso-code" || !payload.sub) {
     return json({ error: "Kode tidak valid atau kedaluwarsa." }, 400);
   }
@@ -58,14 +59,25 @@ export async function POST(req: Request) {
     ? await sb.from("profiles").select("name,email,role").eq("id", payload.sub).maybeSingle()
     : { data: null };
   let categories: string[] = [];
+  let categoryRows: { code: string; isPrimary: boolean }[] = [];
   if (sb) {
-    const { data: rels } = await sb.from("user_categories").select("category_id").eq("user_id", payload.sub).is("revoked_at", null);
-    const ids = ((rels ?? []) as { category_id?: string }[]).map((r) => r.category_id).filter((x): x is string => Boolean(x));
+    const { data: rels } = await sb.from("user_categories").select("category_id,is_primary").eq("user_id", payload.sub).is("revoked_at", null);
+    const relRows = (rels ?? []) as { category_id?: string; is_primary?: boolean }[];
+    const ids = relRows.map((r) => r.category_id).filter((x): x is string => Boolean(x));
     if (ids.length > 0) {
-      const { data: cats } = await sb.from("access_categories").select("code").in("id", ids);
-      categories = ((cats ?? []) as { code?: string }[]).map((c) => String(c.code ?? "")).filter(Boolean);
+      const { data: cats } = await sb.from("access_categories").select("id,code").in("id", ids);
+      const catRows = (cats ?? []) as { id?: string; code?: string }[];
+      const codeById = new Map(catRows.map((c) => [String(c.id), String(c.code ?? "")]));
+      categories = catRows.map((c) => String(c.code ?? "")).filter(Boolean);
+      categoryRows = relRows
+        .map((r) => ({ code: codeById.get(String(r.category_id)) ?? "", isPrimary: r.is_primary === true }))
+        .filter((r) => r.code);
     }
   }
+  // Kategori aktif dari kode (cookie portal) menang; tanpa itu pakai is_primary.
+  const ordered = orderCategoriesWithPrimary(categories, resolvePrimaryCategory(payload.primary, categoryRows));
+  categories = ordered.categories;
+  const primary = ordered.primary;
 
   const issuer = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
   const accessToken = signSsoToken(
@@ -75,6 +87,7 @@ export async function POST(req: Request) {
       name: (profile as { name?: string } | null)?.name ?? null,
       role: (profile as { role?: string } | null)?.role ?? null,
       categories,
+      primary,
       iss: issuer,
       aud: appClientId(app),
       purpose: "sso-access",

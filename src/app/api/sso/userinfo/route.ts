@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   const auth = req.headers.get("authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!token) return NextResponse.json({ error: "Access token wajib disertakan." }, { status: 401, headers: CORS });
-  const claims = verifySsoToken<{ sub?: string; email?: string | null; name?: string | null; role?: string | null; categories?: string[]; iss?: string; aud?: string; purpose?: string }>(token);
+  const claims = verifySsoToken<{ sub?: string; email?: string | null; name?: string | null; role?: string | null; categories?: string[]; primary?: string | null; iss?: string; aud?: string; purpose?: string }>(token);
   if (!claims || claims.purpose !== "sso-access" || !claims.sub) {
     return NextResponse.json({ error: "Access token tidak valid atau kedaluwarsa." }, { status: 401, headers: CORS });
   }
@@ -28,6 +28,7 @@ export async function GET(req: Request) {
     name: claims.name ?? null,
     role: claims.role ?? null,
     categories: claims.categories ?? [],
+    primary: claims.primary ?? null,
     iss: claims.iss ?? null,
     aud: claims.aud ?? null,
   }, { headers: CORS });

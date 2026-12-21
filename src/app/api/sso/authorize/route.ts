@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { signSsoToken } from "@/lib/sso";
 import { appRedirectUris, isSsoEnabled, loadSsoApp } from "@/lib/sso-app";
 import { appAllowsSsoUser, getSsoUserContext } from "@/lib/sso-access";
+import { ACTIVE_CATEGORY_COOKIE } from "@/app/api/category/me/route";
 
 /**
  * Portal SSO — langkah authorize (OIDC Authorization Code + PKCE).
@@ -45,8 +47,11 @@ export async function GET(req: Request) {
     return fail("Akun Anda tidak memiliki akses SSO ke aplikasi ini.", 403);
   }
 
+  // Kategori aktif portal ikut diklaim agar aplikasi terhubung memakai
+  // kategori yang sama dengan yang sedang dipakai pengguna di portal.
+  const primary = (await cookies()).get(ACTIVE_CATEGORY_COOKIE)?.value?.trim() || undefined;
   const code = signSsoToken(
-    { sub: user.id, client_id: clientId, redirect_uri: redirectUri, code_challenge: challenge, scope, purpose: "sso-code" },
+    { sub: user.id, client_id: clientId, redirect_uri: redirectUri, code_challenge: challenge, scope, primary, purpose: "sso-code" },
     300,
   );
   const back = new URL(redirectUri);

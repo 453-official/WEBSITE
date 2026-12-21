@@ -41,6 +41,31 @@ export async function getSsoUserContext(userId: string): Promise<SsoUserContext>
   return ctx;
 }
 
+/**
+ * Tentukan kategori "primary" sesi SSO: kategori aktif portal (cookie) bila ada,
+ * selain itu kategori bertanda is_primary, selain itu tidak ada (urutan lama).
+ */
+export function resolvePrimaryCategory(
+  activeCode: string | null | undefined,
+  rows: { code: string; isPrimary?: boolean }[],
+): string | null {
+  const active = String(activeCode ?? "").trim();
+  if (active) return active;
+  const primaryRow = rows.find((r) => r.isPrimary && String(r.code ?? "").trim());
+  return primaryRow ? String(primaryRow.code).trim() : null;
+}
+
+/** Letakkan kategori primary di urutan pertama; sisanya mengikuti urutan lama. */
+export function orderCategoriesWithPrimary(
+  categories: string[],
+  primary: string | null | undefined,
+): { categories: string[]; primary: string | null } {
+  const list = categories.map(String).filter(Boolean);
+  const p = String(primary ?? "").trim() || null;
+  if (!p) return { categories: list, primary: null };
+  return { categories: [p, ...list.filter((c) => c !== p)], primary: p };
+}
+
 /** Bolehkah pengguna ini SSO ke aplikasi tsb? Daftar izin menang; bawaan = khusus staf. */
 export function appAllowsSsoUser(app: SsoAppRow, ctx: SsoUserContext): boolean {
   if (ctx.isSuperAdmin) return true;
