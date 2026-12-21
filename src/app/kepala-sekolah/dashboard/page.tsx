@@ -9,6 +9,7 @@ export default function Page() { return <KsShellRoute><Inner /></KsShellRoute>; 
 function Inner() {
   const { data, loading, error, reload } = useKs();
   if (loading) return <KsLoading label="Memuat dashboard kepala sekolah…" />; if (error) return <KsError message={error} onRetry={reload} />; if (!data) return <KsEmpty title="Data sekolah belum tersedia" />;
+  if (!data.sync.connected) return <KsEmpty title="Ringkasan sekolah belum tersedia" description="Akun ini belum memiliki akses ringkasan sekolah atau data belum tertaut. Hubungi administrator bila seharusnya Anda berperan sebagai kepala sekolah." />;
   const a = data.attendancePeriod; const total = a.hadir + a.sakit + a.izin + a.alpa; const pct = total ? Math.round((a.hadir / total) * 100) : 0;
   return (<div className="mx-auto max-w-6xl space-y-6">
     {data.headmaster.isSimulation && (<div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Data lintas kelas contoh & difilter cakupan sekolah; belum terhubung backend. Angka resmi (siswa/GTY) dari data sekolah; sisanya disinkronkan sistem.</div>)}

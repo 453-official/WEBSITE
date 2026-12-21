@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { fetchGuruSummary } from "@/lib/services/guru-service";
 import { useSessionProfile } from "@/hooks/use-session-profile";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { GuruSummary } from "@/types/guru";
 
 export default function Page() { return <GuruShellRoute><Inner /></GuruShellRoute>; }
@@ -132,7 +133,7 @@ function Inner() {
   if (loading) return <div role="status" className="flex items-center justify-center gap-3 rounded-2xl border bg-white p-8 text-sm text-muted-foreground"><span className="h-4 w-4 animate-spin rounded-full border-2 border-royal border-t-transparent" />Memuat…</div>;
   const a = sum?.attendance ?? { hadir: 0, sakit: 0, izin: 0, alpa: 0 };
   return (<div className="mx-auto max-w-6xl space-y-6">
-    {!sum?.syncConnected && (<div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Data peran ini contoh & difilter untuk akun aktif; belum terhubung backend penuh. Tidak ada data sungguhan dikarang.</div>)}
+    {!isSupabaseConfigured() && (<div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Backend belum dikonfigurasi di lingkungan ini; data contoh hanya untuk pengembangan.</div>)}
     <div><h1 className="text-xl font-bold text-navy-deep">{cfg.title}</h1><p className="text-sm text-muted-foreground">{cfg.subtitle}</p></div>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard icon={Layers} label={cfg.firstLabel} value={sum?.totalClasses ?? 0} tone="royal" />

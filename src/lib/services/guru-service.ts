@@ -110,7 +110,8 @@ export async function fetchGuruSummary(): Promise<GuruSummary> {
       };
     }
   }
-  await new Promise((r) => setTimeout(r, 300));
+  if (!isSupabaseConfigured()) await new Promise((r) => setTimeout(r, 300));
+  // Terkonfigurasi tanpa profil/penugasan: angka nol yang jujur (bukan contoh).
   return { totalClasses: 0, totalStudents: 0, totalSubjects: 0, attendance: { hadir: 0, sakit: 0, izin: 0, alpa: 0 }, assignmentsToGrade: 0, scheduleToday: [], syncConnected: false, lastSyncedAt: null };
 }
 

@@ -6,7 +6,7 @@
  */
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { getPortalProfile, recapAttendance, activeAcademicYear } from "@/lib/services/portal-session";
+import { getPortalProfile, recapAttendance, activeAcademicYear, type PortalProfile } from "@/lib/services/portal-session";
 import { STUDENT_STATS, totalStudents } from "@/lib/data/students";
 import { GTY_COUNT } from "@/lib/data/gty";
 import type { KepalaData, Headmaster, ClassPerformance } from "@/types/kepala-sekolah";
@@ -137,6 +137,36 @@ async function fetchRealKepalaData(profileName: string, userId: string): Promise
   };
 }
 
+/** Keadaan kosong yang jujur: sesi nyata, tetapi ringkasan sekolah belum tersedia. */
+function emptyKepalaData(profile: PortalProfile | null): KepalaData {
+  const headmaster: Headmaster = {
+    id: profile?.userId ?? "",
+    name: profile?.name ?? "",
+    photoUrl: null,
+    username: profile?.email ? profile.email.split("@")[0] : "",
+    title: "Kepala Sekolah",
+    academicYear: "",
+    isSimulation: false,
+  };
+  return {
+    headmaster,
+    academicYear: "",
+    period: "",
+    totalStudents: 0,
+    guruCount: 0,
+    waliKelasCount: 0,
+    attendanceToday: { hadir: 0, sakit: 0, izin: 0, alpa: 0 },
+    attendancePeriod: { hadir: 0, sakit: 0, izin: 0, alpa: 0 },
+    academicAvg: null,
+    reportCompletion: 0,
+    classes: [],
+    sync: { connected: false, lastSyncedAt: null, sourceApps: 0 },
+    announcements: [],
+    leadershipNotes: [],
+    notificationsCount: 0,
+  };
+}
+
 export async function fetchKepalaData(): Promise<KepalaData> {
   if (isSupabaseConfigured()) {
     const profile = await getPortalProfile();
@@ -144,6 +174,8 @@ export async function fetchKepalaData(): Promise<KepalaData> {
       const real = await fetchRealKepalaData(profile.name, profile.userId);
       if (real) return real;
     }
+    // Terkonfigurasi: keadaan kosong jujur, bukan angka contoh.
+    return emptyKepalaData(profile);
   }
   const h = getCurrentKepala();
   await new Promise((r) => setTimeout(r, 300));

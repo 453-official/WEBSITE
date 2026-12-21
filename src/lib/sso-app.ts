@@ -48,6 +48,21 @@ export async function isSsoEnabled(): Promise<boolean> {
   }
 }
 
+/**
+ * Aplikasi untuk pintasan cepat dashboard: SiKANDA 45-3 bila terdaftar
+ * (dikenali dari nama/URL, termasuk nama lama E-PRESENSI), selain itu
+ * aplikasi pertama yang ada. Tidak bergantung pada Client ID tertentu
+ * karena Client ID dibuat ulang setiap aplikasi didaftarkan.
+ */
+export async function loadQuickSsoApp(): Promise<SsoAppRow | null> {
+  const rows = await loadAllSsoApps();
+  const isSikanda = (r: SsoAppRow) => {
+    const hay = `${r.name ?? ""} ${JSON.stringify(r.config ?? {})}`;
+    return /sikanda|e-?presensi/i.test(hay);
+  };
+  return rows.find(isSikanda) ?? rows[0] ?? null;
+}
+
 export async function loadAllSsoApps(): Promise<SsoAppRow[]> {
   const sb = createAdminSupabase();
   if (!sb) return [];

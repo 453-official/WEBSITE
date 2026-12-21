@@ -6,7 +6,7 @@
  */
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { getPortalProfile, recapAttendance, activeAcademicYear, todayName, hhmm } from "@/lib/services/portal-session";
+import { getPortalProfile, recapAttendance, activeAcademicYear, todayName, hhmm, type PortalProfile } from "@/lib/services/portal-session";
 import type { Student, StudentData, AttendanceRecap, Assignment, Grade } from "@/types/student";
 
 const CURRENT_STUDENT_KEY = "smp453.student.session";
@@ -234,6 +234,36 @@ async function fetchRealStudentData(studentId: string, profileName: string): Pro
   };
 }
 
+/** Keadaan kosong yang jujur: sesi nyata, tetapi akun belum tertaut ke data siswa. */
+function emptyStudentData(profile: PortalProfile | null): StudentData {
+  const student: Student = {
+    id: "",
+    name: profile?.name ?? "",
+    nis: "",
+    nisn: "",
+    className: "",
+    academicYear: "",
+    photoUrl: null,
+    homeroomTeacher: undefined,
+    isSimulation: false,
+  };
+  return {
+    student,
+    scheduleToday: [],
+    attendance: { hadir: 0, sakit: 0, izin: 0, alpa: 0 },
+    assignmentsPendingCount: 0,
+    subjects: [],
+    assignments: [],
+    grades: [],
+    report: { average: 0, note: "", homeroomNote: "" },
+    announcements: [],
+    notifications: [],
+    materials: [],
+    certificates: [],
+    activities: [],
+  };
+}
+
 /** Mengambil data dashboard untuk SISWA SESI AKTIF (filter by id). */
 export async function fetchStudentData(studentId?: string): Promise<StudentData> {
   if (isSupabaseConfigured()) {
@@ -242,6 +272,8 @@ export async function fetchStudentData(studentId?: string): Promise<StudentData>
       const real = await fetchRealStudentData(profile.studentId, profile.name);
       if (real) return real;
     }
+    // Terkonfigurasi: hanya data diri sendiri; tanpa tautan → keadaan kosong jujur.
+    return emptyStudentData(profile);
   }
   const student = getCurrentStudent();
   const id = studentId ?? student.id;

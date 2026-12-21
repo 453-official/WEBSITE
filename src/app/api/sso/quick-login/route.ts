@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { loadSsoApp } from "@/lib/sso-app";
+import { loadQuickSsoApp } from "@/lib/sso-app";
 import { appAllowsSsoUser, getSsoUserContext } from "@/lib/sso-access";
 
 /**
@@ -13,8 +13,13 @@ import { appAllowsSsoUser, getSsoUserContext } from "@/lib/sso-access";
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const app = await loadSsoApp("78ecb84c-22c3-4ea7-bcd2-19e08c243532");
-  if (!app) return NextResponse.json({ error: "Aplikasi tidak ditemukan." }, { status: 404 });
+  const app = await loadQuickSsoApp();
+  if (!app) {
+    return NextResponse.json(
+      { error: "SiKANDA belum terdaftar di portal. Daftarkan aplikasinya di Admin → Aplikasi Terhubung (Portal SSO)." },
+      { status: 404 },
+    );
+  }
 
   const userSb = await createServerSupabase();
   const { data: { user } } = userSb ? await userSb.auth.getUser() : { data: { user: null } };

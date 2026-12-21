@@ -5,7 +5,7 @@
  */
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { getPortalProfile, recapAttendance, activeAcademicYear } from "@/lib/services/portal-session";
+import { getPortalProfile, recapAttendance, activeAcademicYear, type PortalProfile } from "@/lib/services/portal-session";
 import type { WaliKelas, WaliKelasData, HomeroomStudent, HomeroomNote } from "@/types/wali-kelas";
 
 const KEY = "smp453.wali.session";
@@ -143,6 +143,34 @@ async function fetchRealWaliData(classId: string, waliName: string, waliId: stri
   };
 }
 
+/** Keadaan kosong yang jujur: sesi nyata, tetapi belum ada kelas binaan/data. */
+function emptyWaliData(profile: PortalProfile | null, waliId?: string): WaliKelasData {
+  const wali: WaliKelas = {
+    id: profile?.userId ?? waliId ?? "",
+    name: profile?.name ?? "",
+    photoUrl: null,
+    username: profile?.email ? profile.email.split("@")[0] : "",
+    className: "",
+    academicYear: "",
+    isSimulation: false,
+  };
+  return {
+    wali,
+    className: "",
+    academicYear: "",
+    students: [],
+    attendanceToday: { hadir: 0, sakit: 0, izin: 0, alpa: 0 },
+    attendancePeriod: { hadir: 0, sakit: 0, izin: 0, alpa: 0 },
+    tasksSubmittedTotal: 0,
+    tasksTotalTotal: 0,
+    gradedStudents: 0,
+    sync: { connected: false, lastSyncedAt: null, sourceApps: 0 },
+    notes: [],
+    announcements: [],
+    notificationsCount: 0,
+  };
+}
+
 export async function fetchWaliKelasData(waliId?: string): Promise<WaliKelasData> {
   if (isSupabaseConfigured()) {
     const profile = await getPortalProfile();
@@ -159,13 +187,15 @@ export async function fetchWaliKelasData(waliId?: string): Promise<WaliKelasData
               classId = ((clsRows ?? [])[0] as { id?: string } | undefined)?.id ?? null;
             }
           }
-        } catch { /* jatuh ke simulasi bila penugasan belum ada */ }
+        } catch { /* kelas belum tertaut */ }
       }
       if (classId) {
         const real = await fetchRealWaliData(classId, profile.name, profile.userId, profile.email);
         if (real) return real;
       }
     }
+    // Terkonfigurasi: tampilkan keadaan kosong jujur, bukan data contoh.
+    return emptyWaliData(profile, waliId);
   }
   const wali = getCurrentWaliKelas();
   await new Promise((r) => setTimeout(r, 300));

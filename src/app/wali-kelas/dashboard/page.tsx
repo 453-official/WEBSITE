@@ -13,6 +13,7 @@ function Dashboard() {
   if (loading) return <WaliLoading label="Memuat dashboard wali kelas…" />;
   if (error) return <WaliError message={error} onRetry={reload} />;
   if (!data) return <WaliEmpty title="Data kelas belum tersedia" />;
+  if (!data.className) return <WaliEmpty title="Akun belum ditautkan ke kelas binaan" description="Hubungi administrator untuk menautkan akun Anda sebagai wali kelas pada rombel yang sesuai. Setelah tertaut, data siswa, presensi, dan rapor kelas Anda tampil otomatis di sini." />;
 
   const total = data.attendancePeriod.hadir + data.attendancePeriod.sakit + data.attendancePeriod.izin + data.attendancePeriod.alpa;
   const pct = total ? Math.round((data.attendancePeriod.hadir / total) * 100) : 0;
