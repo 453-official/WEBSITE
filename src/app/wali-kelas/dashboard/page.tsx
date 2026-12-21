@@ -5,6 +5,7 @@ import { useWali } from "@/components/wali-kelas/wali-context";
 import { WaliShellRoute } from "@/components/wali-kelas/wali-shell-route";
 import { WaliLoading, WaliEmpty, WaliError, WaliStat, WaliTitle } from "@/components/wali-kelas/wali-states";
 import { Card } from "@/components/ui/card";
+import { SikandaSwitch } from "@/components/school/sikanda-switch";
 
 export default function Page() { return <WaliShellRoute><Dashboard /></WaliShellRoute>; }
 
@@ -21,6 +22,12 @@ function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {data.wali.isSimulation && (<div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Data kelas binaan contoh & difilter kelas wali; belum terhubung backend. Tidak ada siswa sungguhan.</div>)}
+
+      {/* Peralihan satu tombol ke SiKANDA (tanpa layar SSO) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white p-4">
+        <p className="text-sm text-muted-foreground">Pindah ke aplikasi operasional sekolah tanpa login ulang.</p>
+        <SikandaSwitch />
+      </div>
 
       {/* Ringkasan kelas binaan */}
       <section aria-label="Ringkasan kelas binaan">

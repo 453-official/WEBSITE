@@ -20,6 +20,12 @@ export async function GET(req: Request) {
       { status: 404 },
     );
   }
+  if (String(app.status ?? "") !== "terhubung") {
+    return NextResponse.json(
+      { error: `Aplikasi SiKANDA terdaftar tetapi statusnya "${app.status ?? "belum aktif"}". Ubah status menjadi "terhubung" di Admin → Aplikasi Terhubung.` },
+      { status: 409 },
+    );
+  }
 
   const userSb = await createServerSupabase();
   const { data: { user } } = userSb ? await userSb.auth.getUser() : { data: { user: null } };

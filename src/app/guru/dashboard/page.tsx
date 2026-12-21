@@ -8,6 +8,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { fetchGuruSummary } from "@/lib/services/guru-service";
 import { useSessionProfile } from "@/hooks/use-session-profile";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { SikandaSwitch } from "@/components/school/sikanda-switch";
 import type { GuruSummary } from "@/types/guru";
 
 export default function Page() { return <GuruShellRoute><Inner /></GuruShellRoute>; }
@@ -134,6 +135,12 @@ function Inner() {
   const a = sum?.attendance ?? { hadir: 0, sakit: 0, izin: 0, alpa: 0 };
   return (<div className="mx-auto max-w-6xl space-y-6">
     {!isSupabaseConfigured() && (<div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Backend belum dikonfigurasi di lingkungan ini; data contoh hanya untuk pengembangan.</div>)}
+
+    {/* Peralihan satu tombol ke SiKANDA (tanpa layar SSO) */}
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white p-4">
+      <p className="text-sm text-muted-foreground">Pindah ke aplikasi operasional sekolah tanpa login ulang.</p>
+      <SikandaSwitch />
+    </div>
     <div><h1 className="text-xl font-bold text-navy-deep">{cfg.title}</h1><p className="text-sm text-muted-foreground">{cfg.subtitle}</p></div>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard icon={Layers} label={cfg.firstLabel} value={sum?.totalClasses ?? 0} tone="royal" />

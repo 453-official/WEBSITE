@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarClock, FileText, FolderOpen, Image, Megaphone, Newspaper, Trophy, Users, Video, CalendarDays, Share2, ClipboardList } from "lucide-react";
+import { CalendarClock, FileText, FolderOpen, Image, Megaphone, Newspaper, Trophy, Users, Video, CalendarDays, Share2, ClipboardList } from "lucide-react";
+import { SikandaSwitch } from "@/components/school/sikanda-switch";
 import { StatCard, type StatTone } from "@/components/dashboard/stat-card";
 import { AdminPageHeader } from "@/components/admin/admin-kit";
 import { Card } from "@/components/ui/card";
@@ -112,7 +113,7 @@ export default function AdminDashboard() {
           <Link href="/admin/kalender" className="inline-flex items-center gap-1 rounded-xl border border-royal/15 bg-gradient-to-r from-white to-royal/5 px-3.5 py-2 text-sm font-semibold text-navy-deep shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><CalendarDays className="mr-1 inline h-4 w-4" /> Kegiatan</Link>
           <Link href="/admin/media-sosial" className="inline-flex items-center gap-1 rounded-xl border border-royal/15 bg-gradient-to-r from-white to-royal/5 px-3.5 py-2 text-sm font-semibold text-navy-deep shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><Share2 className="mr-1 inline h-4 w-4" /> Media sosial</Link>
           <Link href="/admin/pengguna" className="inline-flex items-center gap-1 rounded-xl border border-royal/15 bg-gradient-to-r from-white to-royal/5 px-3.5 py-2 text-sm font-semibold text-navy-deep shadow-sm transition hover:-translate-y-0.5 hover:border-royal/40 hover:shadow-md"><Users className="mr-1 inline h-4 w-4" /> Lihat semua pengguna</Link>
-          <a href="/api/sso/quick-login?app=epresensi" className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-royal to-cyan-soft px-3.5 py-2 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">Buka SiKANDA 45-3 tanpa login ulang <ArrowRight className="inline h-4 w-4" /></a>
+          <SikandaSwitch />
         </div>
       </Card>
 

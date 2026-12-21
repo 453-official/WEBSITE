@@ -5,6 +5,7 @@ import { KsShellRoute } from "@/components/kepala-sekolah/ks-shell-route";
 import { useKs } from "@/components/kepala-sekolah/ks-context";
 import { KsLoading, KsEmpty, KsError, KsStat, KsTitle } from "@/components/kepala-sekolah/ks-states";
 import { Card } from "@/components/ui/card";
+import { SikandaSwitch } from "@/components/school/sikanda-switch";
 export default function Page() { return <KsShellRoute><Inner /></KsShellRoute>; }
 function Inner() {
   const { data, loading, error, reload } = useKs();
@@ -13,6 +14,12 @@ function Inner() {
   const a = data.attendancePeriod; const total = a.hadir + a.sakit + a.izin + a.alpa; const pct = total ? Math.round((a.hadir / total) * 100) : 0;
   return (<div className="mx-auto max-w-6xl space-y-6">
     {data.headmaster.isSimulation && (<div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><strong>Simulasi Fase 1.</strong> Data lintas kelas contoh & difilter cakupan sekolah; belum terhubung backend. Angka resmi (siswa/GTY) dari data sekolah; sisanya disinkronkan sistem.</div>)}
+
+    {/* Peralihan satu tombol ke SiKANDA (tanpa layar SSO) */}
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white p-4">
+      <p className="text-sm text-muted-foreground">Pindah ke aplikasi operasional sekolah tanpa login ulang.</p>
+      <SikandaSwitch />
+    </div>
     {/* Header info periode */}
     <Card className="flex flex-wrap items-center justify-between gap-2 border bg-white p-4 text-sm"><span><strong className="text-navy-deep">Periode aktif:</strong> {data.period}</span><span className="inline-flex items-center gap-1.5 text-muted-foreground"><RefreshCw className="h-3.5 w-3.5" /> Sistem: {data.sync.connected ? "Terhubung" : "Belum terhubung"} · sumber {data.sync.sourceApps} · sinkron {data.sync.lastSyncedAt ? new Date(data.sync.lastSyncedAt).toLocaleString("id-ID") : "—"}</span></Card>
 
