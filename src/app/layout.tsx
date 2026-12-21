@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -47,23 +48,35 @@ const DEFAULT_KEYWORDS = [
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getSeoSettings().catch(() => null);
+  // Canonical per halaman: middleware menitipkan path asli di x-pathname,
+  // sehingga halaman tanpa metadata sendiri tidak semuanya menunjuk "/".
+  const pathname = (await headers().catch(() => null))?.get("x-pathname") || "/";
+  const canonical = pathname === "/" ? "/" : pathname.replace(/\/$/, "");
+  const title = seo?.title || `${SITE.name} (SMP 45 3) - Website Resmi`;
+  const description = seo?.description || SITE.description;
   return {
   metadataBase: new URL(seo?.canonical || SITE.url),
   title: {
-    default: seo?.title || `${SITE.name} — Website Resmi Sekolah`,
+    default: title,
     template: `%s | ${SITE.shortName}`,
   },
-  description: seo?.description || SITE.description,
+  description,
   keywords: seo?.keywords ? seo.keywords.split(",").map((k) => k.trim()).filter(Boolean) : DEFAULT_KEYWORDS,
   openGraph: {
     type: "website",
     siteName: SITE.name,
-    title: seo?.title || `${SITE.name} — Website Resmi Sekolah`,
-    description: seo?.description || SITE.description,
+    title,
+    description,
+    url: canonical,
     locale: "id_ID",
-    ...(seo?.ogImage ? { images: [{ url: seo.ogImage }] } : {}),
+    images: [{ url: seo?.ogImage || "/images/foto-sekolah-hero.webp", alt: `${SITE.name} Kedungpring` }],
   },
-  alternates: { canonical: "/" },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
+  alternates: { canonical },
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
@@ -85,11 +98,34 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Saat mode pemeliharaan aktif, chrome situs normal disembunyikan (middleware
   // mengarahkan halaman publik ke /maintenance); Super Administrator tetap melihat situs penuh.
   const showChrome = !maintenance || (await isSuperAdminSession());
+  // URL resmi untuk data terstruktur (hindari localhost saat env belum diisi).
+  const siteUrl = SITE.url.includes("localhost") ? "https://smp45-3kdp.web.id" : SITE.url.replace(/\/$/, "");
+  const schoolJsonLd = {
+    "@context": "https://schema.org",
+    "@type": ["School", "EducationalOrganization"],
+    name: "SMP Empat Lima 3 Kedungpring",
+    alternateName: SITE.aliases,
+    url: siteUrl,
+    logo: `${siteUrl}/images/logo-sekolah.png`,
+    image: `${siteUrl}/images/foto-sekolah-hero.webp`,
+    description: SITE.description,
+    identifier: { "@type": "PropertyValue", propertyID: "NPSN", value: SITE.npsn },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: `${SITE.address.street}, Desa ${SITE.address.kelurahan}`,
+      addressLocality: `Kedungpring, ${SITE.address.kota}`,
+      addressRegion: SITE.address.provinsi,
+      postalCode: SITE.address.postalCode,
+      addressCountry: "ID",
+    },
+  };
   return (
     <html lang="id" className={`${inter.variable} ${jakarta.variable} h-full overflow-x-clip antialiased`}>
       <body className="min-h-screen flex flex-col overflow-x-clip bg-background text-foreground">
         {/* Terapkan preferensi mode gelap sebelum render agar tidak berkedip. Default terang. */}
         <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('smp453-theme')==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}" }} />
+        {/* Data terstruktur identitas sekolah untuk mesin pencari. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schoolJsonLd) }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-navy-deep focus:shadow-lg">
           Lewati ke konten utama
         </a>

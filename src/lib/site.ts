@@ -18,6 +18,23 @@ export const SITE = {
     "Membangun kerja sama yang harmonis antara sekolah, orang tua, masyarakat, dan seluruh pemangku kepentingan.",
   ],
   npsnPlaceholder: "NPSN: 20549008",
+  npsn: "20549008",
+  // Variasi nama yang dipakai masyarakat saat mencari (JSON-LD alternateName,
+  // footer, dan metadata). Bukan untuk ditumpuk di setiap paragraf.
+  aliases: [
+    "SMP Empat Lima 3 Kedungpring",
+    "SMP 45 3 Kedungpring",
+    "SMP 45 3",
+    "SMP 453 Kedungpring",
+    "SMP453KDP",
+    "SMP 45 3 Majenang",
+    "SMP 45 3 Lamongan",
+    "SMP Empat Lima Tiga Kedungpring",
+    "SMP Empat Lima 3",
+    "SMP Empat Lima 3 Majenang",
+    "SMP 45-3 Kedungpring",
+    "SMP 453 Majenang",
+  ],
   address: {
     street: "Jl. Raya Waduk Gondang",
     kelurahan: "Majenang", // Desa Majenang

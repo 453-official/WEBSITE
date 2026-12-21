@@ -51,6 +51,7 @@ export function SiteFooter({ nav, contact, socialAccounts = [] }: { nav?: NavIte
           <p className="mt-4 text-sm leading-relaxed text-slate-300">{SITE.description}</p>
           <p className="mt-3 text-sm text-slate-400">{SITE.tagline}</p>
           <p className="mt-2 text-sm text-slate-400">Di bawah naungan {SITE.foundation}</p>
+          <p className="mt-2 text-xs text-slate-500">Dikenal juga sebagai SMP 45 3 Kedungpring / SMP453KDP.</p>
           <Link href="/profil" className="mt-4 inline-block rounded-lg border border-white/10 px-4 py-2 text-sm font-medium transition-colors hover:border-cyan-soft hover:text-white">
             Selengkapnya tentang sekolah →
           </Link>

@@ -5,9 +5,10 @@ import { getPublishedAchievements, getPublishedGallery } from "@/lib/data/conten
 
 const STATIC = [
   "", "/profil", "/profil/sejarah", "/profil/identitas", "/profil/visi-misi", "/profil/tujuan-pendidikan", "/profil/sambutan-kepala-sekolah", "/profil/struktur-organisasi", "/profil/guru", "/profil/fasilitas",
-  "/akademik", "/akademik/kurikulum", "/akademik/kegiatan-pembelajaran", "/akademik/literasi-numerasi", "/akademik/kalender-akademik", "/akademik/ujian", "/akademik/kegiatan-akademik",
+  "/akademik", "/akademik/kurikulum", "/akademik/kegiatan-pembelajaran", "/akademik/literasi-numerasi", "/akademik/kalender-akademik", "/akademik/ujian", "/akademik/kegiatan-akademik", "/akademik/kosp",
   "/program", "/program/intrakurikuler", "/program/kokurikuler", "/program/ekstrakurikuler", "/program/keagamaan", "/program/pembinaan-karakter", "/program/kegiatan-sosial", "/program/kesehatan-sekolah",
   "/berita", "/galeri", "/prestasi", "/pengumuman", "/ppdb", "/kontak", "/media-sosial",
+  "/kebijakan-privasi", "/syarat-ketentuan",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
