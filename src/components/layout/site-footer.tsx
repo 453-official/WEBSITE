@@ -137,6 +137,7 @@ export function SiteFooter({ nav, contact, socialAccounts = [] }: { nav?: NavIte
             <Link href="/kebijakan-privasi" className="hover:text-white hover:underline">Kebijakan Privasi</Link>
             <span aria-hidden className="text-slate-500">·</span>
             <Link href="/syarat-ketentuan" className="hover:text-white hover:underline">Syarat &amp; Ketentuan</Link>
+            <span className="text-slate-500" title={`Versi portal ${SITE.version}`}>v{SITE.version}</span>
           </p>
           <p>Website resmi · {SITE.npsnPlaceholder}</p>
         </div>

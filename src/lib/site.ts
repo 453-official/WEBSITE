@@ -1,4 +1,6 @@
 export const SITE = {
+  /** Versi rilis portal; jaga sinkron dengan "version" di package.json. */
+  version: "1.0.0",
   name: "SMP EMPAT LIMA 3 KEDUNGPRING",
   shortName: "SMP 45 3 Kedungpring",
   tagline: "Berlandaskan Nilai Religius, Berprestasi, Hidup Sehat & Kompetitif",
