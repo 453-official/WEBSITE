@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard, School, MessageSquareQuote, Newspaper, Image, Video, Layers, Trophy, Megaphone, Building2,
-  GraduationCap, Users, BarChart3, CalendarDays, Clock, ClipboardList, ClipboardCheck, Mail, CalendarRange, LayoutGrid, Backpack, RefreshCw, Share2, Menu, Settings2, Search, SlidersHorizontal, Upload, UserCheck, UserCog, Network, Tags, Link2, Globe2,
+  GraduationCap, Users, BarChart3, CalendarDays, Clock, ClipboardList, ClipboardCheck, Mail, CalendarRange, LayoutGrid, Backpack, RefreshCw, Share2, Menu, Settings2, Search, SlidersHorizontal, Upload, UserCheck, UserCog, Network, Tags, Link2, Globe2, Database,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -29,7 +29,7 @@ export const SUPER_ADMIN_NAV_GROUPS: { label: string; hrefs: string[] }[] = [
     label: "Akademik & Data Sekolah",
     hrefs: [
       "/admin/guru", "/admin/penugasan-guru", "/admin/tahun-ajaran", "/admin/kelas",
-      "/admin/siswa", "/admin/statistik", "/admin/kalender", "/admin/jadwal", "/admin/ppdb",
+      "/admin/siswa", "/admin/cermin-siswa", "/admin/statistik", "/admin/kalender", "/admin/jadwal", "/admin/ppdb",
       "/admin/pendaftar", "/admin/daftar-ulang", "/admin/pesan",
     ],
   },
@@ -69,6 +69,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Tahun ajaran", href: "/admin/tahun-ajaran", icon: CalendarRange },
   { label: "Kelas & rombel", href: "/admin/kelas", icon: LayoutGrid },
   { label: "Data siswa", href: "/admin/siswa", icon: Backpack },
+  { label: "Cermin siswa (SiKANDA)", href: "/admin/cermin-siswa", icon: Database },
   { label: "Statistik sekolah", href: "/admin/statistik", icon: BarChart3 },
   { label: "Kalender kegiatan", href: "/admin/kalender", icon: CalendarDays },
   { label: "Jadwal pelajaran", href: "/admin/jadwal", icon: Clock },
