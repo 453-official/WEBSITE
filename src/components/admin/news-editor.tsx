@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ImagePlus, Loader2, Trash2, Upload } from "lucide-react";
-import { uploadMediaFile } from "@/lib/supabase/upload-media";
+import { uploadManyMediaFiles, uploadMediaFile } from "@/lib/supabase/upload-media";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -33,16 +33,34 @@ export function NewsEditor({ article }: { article?: NewsArticle }) {
   const thumbRef = useRef<HTMLInputElement>(null);
   const supportRef = useRef<HTMLInputElement>(null);
 
-  const uploadOne = async (file: File | undefined, kind: "thumb" | "support") => {
+  const uploadOne = async (file: File | undefined) => {
     if (!file) return;
     setError(null);
-    setMediaBusy(kind === "thumb" ? "Mengunggah thumbnail…" : "Mengunggah foto pendukung…");
+    setMediaBusy("Mengunggah thumbnail…");
     try {
       const { url } = await uploadMediaFile(file, "news-images");
-      if (kind === "thumb") set("thumbnail", url);
-      else set("images", [...f.images, { src: url, caption: "" }]);
+      set("thumbnail", url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal mengunggah media.");
+    } finally { setMediaBusy(null); }
+  };
+
+  // Unggah BANYAK foto pendukung sekaligus, satu-satu berurutan. Berhasil
+  // ditambahkan segera lewat pembaruan fungsional (bukan [...f.images] dari
+  // closure lama — cara lama menimpa foto-foto sebelumnya sehingga hanya
+  // foto terakhir yang tersisa). Satu foto gagal tidak menghentikan yang lain.
+  const uploadSupportFiles = async (files: File[]) => {
+    if (!files.length) return;
+    setError(null);
+    setMediaBusy(`Mengunggah foto pendukung… 0/${files.length}`);
+    try {
+      const { failed } = await uploadManyMediaFiles(files, "news-images", {
+        onUploaded: (url) => setF((prev) => ({ ...prev, images: [...prev.images, { src: url, caption: "" }] })),
+        onProgress: (settled, total) => setMediaBusy(`Mengunggah foto pendukung… ${settled}/${total}`),
+      });
+      if (failed.length) {
+        setError(`Gagal mengunggah ${failed.length} foto:\n${failed.map((x) => `• ${x.file.name}: ${x.message}`).join("\n")}`);
+      }
     } finally { setMediaBusy(null); }
   };
 
@@ -105,7 +123,7 @@ export function NewsEditor({ article }: { article?: NewsArticle }) {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={f.thumbnail} alt="Pratinjau thumbnail" className="h-28 w-full rounded-xl border object-cover" />
             )}
-            <input ref={thumbRef} type="file" accept="image/*" className="hidden" aria-label="Unggah thumbnail dari perangkat" onChange={(e) => { void uploadOne(e.target.files?.[0], "thumb"); e.target.value = ""; }} />
+            <input ref={thumbRef} type="file" accept="image/*" className="hidden" aria-label="Unggah thumbnail dari perangkat" onChange={(e) => { void uploadOne(e.target.files?.[0]); e.target.value = ""; }} />
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" size="sm" disabled={mediaBusy !== null} onClick={() => thumbRef.current?.click()}>
                 {mediaBusy === "Mengunggah thumbnail…" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />} Unggah dari Perangkat
@@ -122,10 +140,11 @@ export function NewsEditor({ article }: { article?: NewsArticle }) {
         {/* Foto pendukung dari perangkat */}
         <div className="grid gap-2">
           <p className="text-sm font-medium">Foto Pendukung (dari perangkat)</p>
-          <input ref={supportRef} type="file" accept="image/*" multiple className="hidden" aria-label="Unggah foto pendukung" onChange={async (e) => { const files = e.target.files ? Array.from(e.target.files) : []; e.target.value = ""; for (const file of files) await uploadOne(file, "support"); }} />
+          <input ref={supportRef} type="file" accept="image/*" multiple className="hidden" aria-label="Unggah foto pendukung" onChange={(e) => { const files = e.target.files ? Array.from(e.target.files) : []; e.target.value = ""; void uploadSupportFiles(files); }} />
           <Button type="button" variant="outline" size="sm" disabled={mediaBusy !== null} onClick={() => supportRef.current?.click()} className="w-fit">
-            {mediaBusy === "Mengunggah foto pendukung…" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ImagePlus className="h-4 w-4" aria-hidden />} Tambah Foto Pendukung
+            {mediaBusy?.startsWith("Mengunggah foto pendukung") ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ImagePlus className="h-4 w-4" aria-hidden />} Tambah Foto Pendukung
           </Button>
+          {mediaBusy?.startsWith("Mengunggah foto pendukung") && <p role="status" className="text-sm text-muted-foreground">{mediaBusy}</p>}
           {f.images.length > 0 && (
             <ul className="grid gap-2 sm:grid-cols-2">
               {f.images.map((img, i) => (
@@ -133,8 +152,8 @@ export function NewsEditor({ article }: { article?: NewsArticle }) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={img.src} alt={img.caption || "Foto pendukung"} className="h-36 w-full rounded-lg object-cover" />
                   <div className="mt-2 flex items-center gap-2">
-                    <input value={img.caption ?? ""} onChange={(e) => set("images", f.images.map((x, xi) => xi === i ? { ...x, caption: e.target.value } : x))} placeholder="Caption foto" className="min-w-0 flex-1 rounded border px-2 py-1 text-xs" aria-label={`Caption foto pendukung ${i + 1}`} />
-                    <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-red-600" aria-label="Hapus foto pendukung" onClick={() => set("images", f.images.filter((_, xi) => xi !== i))}><Trash2 className="h-4 w-4" /></Button>
+                    <input value={img.caption ?? ""} onChange={(e) => setF((prev) => ({ ...prev, images: prev.images.map((x, xi) => xi === i ? { ...x, caption: e.target.value } : x) }))} placeholder="Caption foto" className="min-w-0 flex-1 rounded border px-2 py-1 text-xs" aria-label={`Caption foto pendukung ${i + 1}`} />
+                    <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-red-600" aria-label="Hapus foto pendukung" onClick={() => setF((prev) => ({ ...prev, images: prev.images.filter((_, xi) => xi !== i) }))}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </li>
               ))}
@@ -157,7 +176,7 @@ export function NewsEditor({ article }: { article?: NewsArticle }) {
           <Button type="button" variant="outline" disabled={busy} onClick={() => save("archived")}>Arsipkan</Button>
           <Button type="button" variant="ghost" onClick={() => router.push("/admin/berita")}>Batal</Button>
         </div>
-        {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="whitespace-pre-line rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {busy && <p className="text-sm text-muted-foreground">Menyimpan…</p>}
         {saved && <p className="text-sm text-emerald-700">Tersimpan{isSupabaseConfigured() ? "" : " (simulasi)"} sebagai {saved}.</p>}
       </div>

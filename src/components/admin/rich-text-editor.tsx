@@ -6,7 +6,7 @@ import {
   Image as ImageIcon, Video, Eye, Code, Quote, Undo2, Redo2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { uploadMediaFile } from "@/lib/supabase/upload-media";
+import { uploadFilesSequentially, uploadMediaFile } from "@/lib/supabase/upload-media";
 
 export function RichTextEditor({ value, onChange, label = "Konten artikel" }: { value: string; onChange: (html: string) => void; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -34,16 +34,22 @@ export function RichTextEditor({ value, onChange, label = "Konten artikel" }: { 
     const url = window.prompt("URL tautan:", "https://");
     if (url) exec("createLink", url);
   };
-  const onImageFile = async (file: File | undefined) => {
-    if (!file) return;
+  // Banyak gambar sekaligus: disisipkan satu-satu berurutan; satu gagal
+  // dicatat dengan nama berkasnya dan tidak menghentikan sisanya.
+  const onImageFiles = async (files: File[]) => {
+    if (!files.length) return;
     setNotice(null);
-    setUploading("Mengunggah gambar dari perangkat…");
+    let anySimulated = false;
     try {
-      const { url, simulated } = await uploadMediaFile(file, "news-images");
-      insertBlock(`<figure><img src="${url}" alt="" />${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`);
-      if (simulated) setNotice("Mode simulasi: gambar hanya pratinjau lokal dan tidak tersimpan permanen.");
-    } catch (e) {
-      setNotice(e instanceof Error ? e.message : "Gagal mengunggah gambar.");
+      const { failed } = await uploadFilesSequentially(files, async (file) => {
+        setUploading(`Mengunggah gambar dari perangkat… (${file.name})`);
+        const { url, simulated } = await uploadMediaFile(file, "news-images");
+        anySimulated = anySimulated || simulated;
+        insertBlock(`<figure><img src="${url}" alt="" />${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`);
+        return url;
+      });
+      if (failed.length) setNotice(failed.map((x) => `Gagal mengunggah ${x.file.name}: ${x.message}`).join("\n"));
+      else if (anySimulated) setNotice("Mode simulasi: gambar hanya pratinjau lokal dan tidak tersimpan permanen.");
     } finally { setUploading(null); }
   };
   const onVideoFile = async (file: File | undefined) => {
@@ -81,7 +87,7 @@ export function RichTextEditor({ value, onChange, label = "Konten artikel" }: { 
 
   return (
     <div className="rounded-xl border bg-white">
-      <input ref={imageInputRef} type="file" accept="image/*" className="hidden" aria-label="Unggah gambar dari perangkat" onChange={(e) => { void onImageFile(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={imageInputRef} type="file" accept="image/*" multiple className="hidden" aria-label="Unggah gambar dari perangkat" onChange={(e) => { void onImageFiles(e.target.files ? Array.from(e.target.files) : []); e.target.value = ""; }} />
       <input ref={videoInputRef} type="file" accept="video/*" className="hidden" aria-label="Unggah video dari perangkat" onChange={(e) => { void onVideoFile(e.target.files?.[0]); e.target.value = ""; }} />
       <div className="flex flex-wrap items-center gap-1 border-b p-2" role="toolbar" aria-label="Alat editor">
         {tools.map((t) => <Button key={t.label} type="button" variant="ghost" size="icon" aria-label={t.label} title={t.label} onClick={() => (t.cmd === "createLink" ? addLink() : exec(t.cmd, t.arg))} className="h-8 w-8"><t.icon className="h-4 w-4" /></Button>)}
@@ -97,7 +103,7 @@ export function RichTextEditor({ value, onChange, label = "Konten artikel" }: { 
         <button type="button" className="font-semibold text-royal hover:underline" onClick={addVideoFromUrl}>atau sisipkan video dari URL</button>
       </div>
       {(uploading || notice) && (
-        <p role="status" className={`border-b px-3 py-2 text-xs ${notice ? "bg-amber-50 text-amber-900" : "text-muted-foreground"}`}>
+        <p role="status" className={`whitespace-pre-line border-b px-3 py-2 text-xs ${notice ? "bg-amber-50 text-amber-900" : "text-muted-foreground"}`}>
           {uploading ?? notice}
         </p>
       )}

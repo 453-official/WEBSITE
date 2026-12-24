@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, ImagePlus, RefreshCw, Star, Trash2, Upload } from "
 import { GALLERY_TAXONOMY, getGallerySubCategories, normalizeGalleryCategory, type GalleryTaxonomyEntry } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { compressImage } from "@/lib/supabase/upload-media";
 import { mirrorToDriveInBackground } from "@/lib/drive-taxonomy";
 import { galleryPhotoSrc } from "@/lib/drive-url";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -22,26 +23,6 @@ const str = (v: unknown): string => (typeof v === "string" ? v : v == null ? "" 
 const bool = (v: unknown): boolean => v === true || v === "true";
 const dateOnly = (v: unknown): string => (typeof v === "string" && v ? v.slice(0, 10) : "");
 const statusOf = (v: unknown): GalleryPhoto["status"] => (v === "draft" || v === "scheduled" || v === "archived" || v === "published" ? v : "draft");
-
-/** Kompresi sisi klien: perkecil dimensi maks 1920px agar unggahan ringan di HP. */
-async function compressImage(file: File): Promise<File> {
-  if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
-  try {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, 1920 / Math.max(bmp.width, bmp.height));
-    if (scale === 1 && file.size <= 800 * 1024) { bmp.close(); return file; }
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(bmp.width * scale));
-    canvas.height = Math.max(1, Math.round(bmp.height * scale));
-    const ctx = canvas.getContext("2d");
-    if (!ctx) { bmp.close(); return file; }
-    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    bmp.close();
-    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.82));
-    if (!blob || blob.size >= file.size) return file;
-    return new File([blob], file.name.replace(/\.[^.]+$/, ".jpg"), { type: "image/jpeg" });
-  } catch { return file; }
-}
 
 const photoFromRow = (r: Row): GalleryPhoto => ({
   id: str(r.id),
@@ -69,7 +50,7 @@ export function PhotoManager() {
   const [loading, setLoading] = useState(configured);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<{ file: File; name: string; url: string; caption: string; category: string; parentCategory: string }[]>([]);
+  const [pending, setPending] = useState<{ key: string; file: File; name: string; url: string; caption: string; category: string; parentCategory: string; error?: string }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const replaceRef = useRef<HTMLInputElement>(null);
   const [replaceId, setReplaceId] = useState<string | null>(null);
@@ -116,11 +97,12 @@ export function PhotoManager() {
   const onFiles = (files: FileList | null) => {
     if (!files) return;
     const defaultMain = taxonomy[0]?.main ?? "";
-    const next = Array.from(files).map((f) => ({ file: f, name: f.name, url: URL.createObjectURL(f), caption: f.name.replace(/\.[^.]+$/, ""), category: getGallerySubCategories(defaultMain, taxonomy)[0] ?? "", parentCategory: defaultMain }));
+    const next = Array.from(files).map((f, i) => ({ key: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}`, file: f, name: f.name, url: URL.createObjectURL(f), caption: f.name.replace(/\.[^.]+$/, ""), category: getGallerySubCategories(defaultMain, taxonomy)[0] ?? "", parentCategory: defaultMain }));
     setPending((p) => [...p, ...next]);
   };
 
   const commitPending = async () => {
+    if (busy || pending.length === 0) return;
     setError(null);
     const sb = createClient();
     if (!sb) {
@@ -128,39 +110,66 @@ export function PhotoManager() {
       pending.forEach((p, i) => collection.add({ id: uid("photo"), src: p.url, caption: p.caption, category: p.category, parentCategory: p.parentCategory, academicYear: "2025/2026", date: new Date().toISOString().slice(0, 10), featured: false, order: maxOrder + i + 1, status: "draft", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), originalName: p.name }));
       setPending([]); await refresh(); return;
     }
+    const batch = [...pending];
+    const succeededKeys = new Set<string>();
+    const failureByKey = new Map<string, string>();
+    setPending((prev) => prev.map((p) => (p.error ? { ...p, error: undefined } : p)));
     setBusy(true);
     try {
-      const maxOrder = Math.max(0, ...photos.map((p) => p.order));
-      for (let i = 0; i < pending.length; i++) {
-        const p = pending[i];
-        const uploadFile = await compressImage(p.file);
-        const ext = uploadFile.name.includes(".") ? uploadFile.name.split(".").pop()?.toLowerCase() || "jpg" : "jpg";
-        const path = `gallery/${new Date().getFullYear()}/${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-        const up = await sb.storage.from(BUCKET).upload(path, uploadFile, { cacheControl: "3600", upsert: false });
-        if (up.error) throw new Error(`Upload gagal (${p.name}): ${up.error.message}`);
-        const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(path);
-        const row: Record<string, unknown> = { url: pub.publicUrl, storage_path: path, caption: p.caption, category: p.category, parent_category: p.parentCategory || null, academic_year: "2025/2026", date: new Date().toISOString().slice(0, 10), featured: false, order_idx: maxOrder + i + 1, status: "draft", original_name: p.name };
-        let ins = await sb.from("gallery_photos").insert(row);
-        if (ins.error && /parent_category/.test(ins.error.message)) {
-          // Kolom parent_category belum ada (migrasi 0016 belum dijalankan): simpan tanpa kolom itu.
-          const { parent_category: _omit, ...rowTanpaParent } = row;
-          ins = await sb.from("gallery_photos").insert(rowTanpaParent);
+      let nextOrder = Math.max(0, ...photos.map((p) => p.order));
+      // Satu-satu berurutan (aman di HP). Galat satu berkas dicatat pada kartunya
+      // dan tidak menggagalkan berkas berikutnya — cara lama memakai satu
+      // try/catch untuk seluruh loop, jadi satu kegagalan membatalkan semua
+      // sisanya dan retry mengunggah ulang yang sebenarnya sudah berhasil.
+      for (const p of batch) {
+        let uploadedPath: string | null = null;
+        try {
+          const uploadFile = await compressImage(p.file);
+          const ext = uploadFile.name.includes(".") ? uploadFile.name.split(".").pop()?.toLowerCase() || "jpg" : "jpg";
+          const path = `gallery/${new Date().getFullYear()}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+          uploadedPath = path;
+          const up = await sb.storage.from(BUCKET).upload(path, uploadFile, { cacheControl: "3600", upsert: false });
+          if (up.error) throw new Error(up.error.message.includes("Bucket not found") ? "Bucket media belum tersedia di Supabase Storage." : up.error.message);
+          const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(path);
+          const row: Record<string, unknown> = { url: pub.publicUrl, storage_path: path, caption: p.caption, category: p.category, parent_category: p.parentCategory || null, academic_year: "2025/2026", date: new Date().toISOString().slice(0, 10), featured: false, order_idx: nextOrder + 1, status: "draft", original_name: p.name };
+          let ins = await sb.from("gallery_photos").insert(row);
+          if (ins.error && /parent_category/.test(ins.error.message)) {
+            // Kolom parent_category belum ada (migrasi 0016 belum dijalankan): simpan tanpa kolom itu.
+            const { parent_category: _omit, ...rowTanpaParent } = row;
+            ins = await sb.from("gallery_photos").insert(rowTanpaParent);
+          }
+          if (ins.error) throw new Error(ins.error.message);
+          nextOrder += 1;
+          succeededKeys.add(p.key);
+          mirrorToDriveInBackground({
+            storagePath: path,
+            publicUrl: pub.publicUrl,
+            parentCategory: p.parentCategory,
+            category: p.category,
+            academicYear: String(row.academic_year),
+            fileName: p.name,
+            mimeType: uploadFile.type || undefined
+          });
+        } catch (e) {
+          // Berkas terlanjur di Storage tetapi barisnya gagal disimpan: buang
+          // agar tidak menumpuk objek yatim saat pengguna mencoba lagi.
+          if (uploadedPath) {
+            try { await sb.storage.from(BUCKET).remove([uploadedPath]); } catch { /* pembersihan bersifat best-effort */ }
+          }
+          failureByKey.set(p.key, e instanceof Error ? e.message : "Gagal mengunggah foto.");
         }
-        if (ins.error) throw new Error(ins.error.message);
-        mirrorToDriveInBackground({
-          storagePath: path,
-          publicUrl: pub.publicUrl,
-          parentCategory: p.parentCategory,
-          category: p.category,
-          academicYear: String(row.academic_year),
-          fileName: p.name,
-          mimeType: uploadFile.type || undefined
-        });
       }
-      setPending([]);
-      await refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : "Gagal mengunggah foto."); }
-    finally { setBusy(false); }
+    } finally { setBusy(false); }
+    if (succeededKeys.size) {
+      batch.filter((p) => succeededKeys.has(p.key)).forEach((p) => URL.revokeObjectURL(p.url));
+      setPending((prev) => prev.filter((p) => !succeededKeys.has(p.key)).map((p) => (failureByKey.has(p.key) ? { ...p, error: failureByKey.get(p.key) } : p)));
+      try { await refresh(); } catch { /* muat ulang bersifat best-effort */ }
+    } else {
+      setPending((prev) => prev.map((p) => (failureByKey.has(p.key) ? { ...p, error: failureByKey.get(p.key) } : p)));
+    }
+    if (failureByKey.size) {
+      setError(`${failureByKey.size} foto gagal diunggah, ${succeededKeys.size} berhasil. Foto yang gagal tetap di pratinjau dengan pesan galatnya masing-masing — perbaiki lalu klik “Tambahkan ke galeri” lagi; yang sudah berhasil tidak akan terunggah ulang.`);
+    }
   };
 
   const update = async (id: string, patch: Partial<GalleryPhoto>) => {
@@ -286,7 +295,7 @@ export function PhotoManager() {
         <ImagePlus className="mx-auto h-8 w-8 text-royal" aria-hidden />
         <p className="mt-2 font-semibold text-navy-deep">Upload foto tunggal atau banyak sekaligus</p>
         <p className="mt-1 text-sm text-muted-foreground">{configured ? "Foto disimpan ke Supabase Storage (otomatis diperkecil maks. 1920px). Seret & letakkan file di sini, atau pilih dari HP/komputer. Tambahkan sebagai Draft lalu terbitkan." : "Mode simulasi lokal."}</p>
-        <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
+        <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
         <input ref={replaceRef} type="file" accept="image/*" className="hidden" onChange={(e) => { void replacePhoto(e.target.files?.[0]); e.target.value = ""; }} />
         <Button className="mt-4" onClick={() => fileRef.current?.click()} disabled={busy}><Upload className="h-4 w-4" /> Pilih Foto</Button>
       </div>
@@ -336,18 +345,19 @@ export function PhotoManager() {
           <h3 className="mb-3 font-bold text-navy-deep">Pratinjau sebelum upload ({pending.length})</h3>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {pending.map((p, i) => (
-              <div key={p.name + i} className="rounded-xl border p-3">
+              <div key={p.key} className="rounded-xl border p-3">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted"><Image src={p.url} alt={p.name} fill sizes="200px" className="object-cover" unoptimized /></div>
+                {p.error && <p role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-xs text-red-700">{p.name}: {p.error}</p>}
                 <input value={p.caption} onChange={(e) => setPending((arr) => arr.map((x, idx) => idx === i ? { ...x, caption: e.target.value } : x))} placeholder="Caption" aria-label="Caption" className="mt-2 w-full rounded border px-2 py-1 text-sm" />
                 <div className="mt-2 grid gap-1.5">
                   <select value={p.parentCategory} onChange={(e) => setPending((arr) => arr.map((x, idx) => idx === i ? { ...x, parentCategory: e.target.value, category: getGallerySubCategories(e.target.value, taxonomy)[0] ?? "" } : x))} className="w-full rounded border px-2 py-1 text-xs" aria-label="Kategori Utama">{taxonomy.map((t) => <option key={t.main} value={t.main}>{t.main}</option>)}</select>
                   <select value={p.category} onChange={(e) => setPending((arr) => arr.map((x, idx) => idx === i ? { ...x, category: e.target.value } : x))} className="w-full rounded border px-2 py-1 text-xs" aria-label="Sub-kategori">{getGallerySubCategories(p.parentCategory, taxonomy).map((c) => <option key={c} value={c}>{c}</option>)}</select>
                 </div>
-                <button type="button" onClick={() => setPending((arr) => arr.filter((_, idx) => idx !== i))} className="mt-2 text-xs text-red-600 hover:underline">Batalkan</button>
+                <button type="button" onClick={() => { URL.revokeObjectURL(p.url); setPending((arr) => arr.filter((_, idx) => idx !== i)); }} className="mt-2 text-xs text-red-600 hover:underline">Batalkan</button>
               </div>
             ))}
           </div>
-          <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => setPending([])} disabled={busy}>Batal</Button><Button onClick={commitPending} disabled={busy}>{busy ? "Mengunggah…" : "Tambahkan ke galeri"}</Button></div>
+          <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => { pending.forEach((x) => URL.revokeObjectURL(x.url)); setPending([]); }} disabled={busy}>Batal</Button><Button onClick={() => void commitPending()} disabled={busy}>{busy ? "Mengunggah…" : "Tambahkan ke galeri"}</Button></div>
           <p className="mt-2 text-xs text-muted-foreground">Foto ditambahkan sebagai Draft; terbitkan setelah diperiksa.</p>
         </div>
       )}
