@@ -37,7 +37,7 @@ Inventaris saat audit: 132 `page.tsx`, 31 route handler `/api/**`, dan 32 file m
 | Kebutuhan | Rute aktual | Catatan |
 |---|---|---|
 | Informasi Kurikulum | `/akademik/kurikulum` | Ada |
-| Ringkasan KOSP/KSP | `/akademik/kosp` | Ringkasan publik; NIP pengawas/pembina tidak lagi ditampilkan. Berkas lengkap privat secara default |
+| Ringkasan KOSP/KSP | `/akademik/kosp` | Ringkasan publik: status, periode, tanggal pengesahan, instansi pengesah, visi/misi/tujuan, landasan, struktur. Nama tim/verifikator/NIP hanya di `/admin/kosp`. Berkas lengkap privat secara default |
 | Kalender Pendidikan | `/akademik/kalender-akademik` | Hanya agenda berpenanda publik setelah migrasi 0032 |
 | Struktur Kurikulum | `/akademik/kurikulum` | Tercakup dalam tabel struktur/JP per kelas |
 | Mata Pelajaran | `/akademik/kurikulum` | Tercakup dalam daftar dan tabel mata pelajaran |
@@ -149,7 +149,7 @@ RLS lama sudah membatasi siswa pada datanya sendiri, wali/guru pada kelasnya, da
 3. Middleware membaca override dari `site_settings.data.pageAccessOverrides` (cache 30 detik) dan mengalihkan pengunjung tanpa login ke `/login?next=...` untuk halaman yang dijadikan privat. Override tidak dapat memublikasikan halaman privat.
 4. Sitemap menghormati override visibilitas.
 5. Field `visibility` kalender dan `visibility`+`audience` pengumuman pada tipe, adapter, form admin, fungsi publik, dan pencarian publik.
-6. Query guru publik dibatasi kolom aman; NIP kontak pengawas/pembina dihapus dari ringkasan KOSP publik.
+6. Query guru publik dibatasi kolom aman; halaman KOSP publik tidak lagi menampilkan tim/verifikator (dipindah ke `/admin/kosp`).
 7. Migrasi `0032_page_visibility.sql` untuk kolom, RLS, indeks, dan hak kolom anon guru. **Migrasi harus dijalankan manual di Supabase SQL Editor setelah kode terdeploy** (atau sebelum menandai konten privat).
 
 ## Pengujian

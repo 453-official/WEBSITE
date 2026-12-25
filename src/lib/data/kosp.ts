@@ -10,14 +10,11 @@ export const KOSP = {
   academicYear: "2026/2027",
   nisp: "69786845",
   npsn: "20549008",
-  tanggalTetapkan: "09 Juli 2026",
+  // Status & pengesahan untuk publik (tanpa nama/NIP petugas internal).
+  status: "Disahkan",
   tanggalPenetapan: "13 Juli 2026",
-  penanggungJawab: "Drs. H. SAFIUDDIN (Kepala SMP Empat Lima 3)",
-  timPenyusun: ["Subandi, S.Pd.", "M. Khasan Bisri, S.Kom.", "Umi Mahmudatun Nisa, S.Pd.", "Nur Syamsiyah, S.Pd."],
-  penataLetak: ["M. Khasan Bisri, S.Kom.", "M. Ihsan Noviby Shole"],
-  ketuaKomite: "Chintiya Devi S.Pd.",
-  pengawas: { nama: "Drs. MANAN, M.Pd.", nip: "196209151984121006", jabatan: "Pengawas Sekolah Utama", instansi: "Dinas Pendidikan Kabupaten Lamongan" },
-  pembina: { nama: "Drs. SHODIKIN, M.Pd.", nip: "19661019 198703 1 008", jabatan: "Kepala Bidang SMP / Pembina Utama Muda", instansi: "Dinas Pendidikan Kabupaten Lamongan" },
+  tanggalPengesahan: "13 Juli 2026",
+  pengesahInstansi: "Dinas Pendidikan Kabupaten Lamongan",
   // Visi resmi dari dokumen KOSP TP2026/2027 (lihat juga visi sekolah yang disetujui).
   visiKosp:
     "Menjadi sekolah yang membentuk generasi berkarakter religius Ahlussunnah wal Jama'ah, unggul dalam literasi dan nalar kritis, serta berwawasan lingkungan dan kompetitif.",

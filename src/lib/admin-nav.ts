@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard, School, MessageSquareQuote, Newspaper, Image, Video, Layers, Trophy, Megaphone, Building2,
-  GraduationCap, Users, BarChart3, CalendarDays, Clock, ClipboardList, ClipboardCheck, Mail, CalendarRange, LayoutGrid, Backpack, RefreshCw, Share2, Menu, Settings2, Search, SlidersHorizontal, Upload, UserCheck, UserCog, Network, Tags, Link2, Globe2, Database, ShieldCheck,
+  GraduationCap, Users, BarChart3, CalendarDays, Clock, ClipboardList, ClipboardCheck, Mail, CalendarRange, LayoutGrid, Backpack, RefreshCw, FileText, Share2, Menu, Settings2, Search, SlidersHorizontal, Upload, UserCheck, UserCog, Network, Tags, Link2, Globe2, Database, ShieldCheck,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -28,7 +28,7 @@ export const SUPER_ADMIN_NAV_GROUPS: { label: string; hrefs: string[] }[] = [
   {
     label: "Akademik & Data Sekolah",
     hrefs: [
-      "/admin/guru", "/admin/penugasan-guru", "/admin/tahun-ajaran", "/admin/kelas",
+      "/admin/guru", "/admin/penugasan-guru", "/admin/kosp", "/admin/tahun-ajaran", "/admin/kelas",
       "/admin/siswa", "/admin/cermin-siswa", "/admin/statistik", "/admin/kalender", "/admin/jadwal", "/admin/ppdb",
       "/admin/pendaftar", "/admin/daftar-ulang", "/admin/pesan",
     ],
@@ -66,6 +66,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Program sekolah", href: "/admin/program", icon: GraduationCap },
   { label: "Data guru", href: "/admin/guru", icon: Users },
   { label: "Penugasan guru ke kelas", href: "/admin/penugasan-guru", icon: Link2 },
+  { label: "KOSP/KSP internal", href: "/admin/kosp", icon: FileText },
   { label: "Tahun ajaran", href: "/admin/tahun-ajaran", icon: CalendarRange },
   { label: "Kelas & rombel", href: "/admin/kelas", icon: LayoutGrid },
   { label: "Data siswa", href: "/admin/siswa", icon: Backpack },

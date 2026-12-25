@@ -149,7 +149,7 @@ export const PAGE_ACCESS_ENTRIES: readonly PageAccessEntry[] = [
   // --- PUBLIK: Akademik ---
   pub("publik-akademik", "Akademik", "/akademik", "Akademik"),
   pub("publik-akademik-kurikulum", "Kurikulum, struktur kurikulum & mata pelajaran", "/akademik/kurikulum", "Akademik", "Struktur JP dan mata pelajaran tercakup pada halaman kurikulum."),
-  pub("publik-akademik-kosp", "Ringkasan KOSP/KSP", "/akademik/kosp", "Akademik", "Hanya ringkasan publik. Berkas KOSP lengkap diklasifikasikan terpisah sebagai privat secara default."),
+  pub("publik-akademik-kosp", "Ringkasan KOSP/KSP", "/akademik/kosp", "Akademik", "Hanya ringkasan publik (status, periode, visi/misi/tujuan, struktur). Tim/verifikator internal hanya di /admin/kosp; berkas lengkap privat secara default."),
   pub("publik-akademik-kalender", "Kalender Pendidikan", "/akademik/kalender-akademik", "Akademik", "Hanya agenda berpenanda publik; agenda rapat/internal disembunyikan."),
   pub("publik-akademik-pembelajaran", "Kegiatan Pembelajaran", "/akademik/kegiatan-pembelajaran", "Akademik"),
   pub("publik-akademik-literasi", "Literasi & Numerasi", "/akademik/literasi-numerasi", "Akademik"),
