@@ -9,10 +9,14 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { signInWithPassword, fetchSession, landingForRole } from "@/lib/supabase/sign-in";
 import { TurnstileWidget, turnstileEnabled } from "@/components/school/turnstile-widget";
 
+// Mode simulasi (tanpa backend): peran tetap default; peran sungguhan
+// ditentukan server (profil) — tidak ada pemilihan di browser.
+type AdminRole = "administrator" | "admin_pengelola" | "kepala_sekolah";
+const SIMULATED_DEFAULT_ROLE: AdminRole = "administrator";
+
 export default function Page() {
   const router = useRouter();
   const [account, setAccount] = useState("");
-  const [role, setRole] = useState<"administrator" | "admin_pengelola" | "kepala_sekolah">("administrator");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   // Catatan audit: field 2FA/captcha simulasi (hanya regex di browser) dihapus agar
@@ -51,7 +55,10 @@ export default function Page() {
         if (session?.user) await fetch("/api/auth/session");
         return;
       }
-      try { window.localStorage.setItem("smp453.admin.role", session.user.role ?? role); } catch {}
+      // Peran hanya dari profil server — tidak pernah dari pilihan browser.
+      if (session.user.role === "administrator" || session.user.role === "admin_pengelola") {
+        try { window.localStorage.setItem("smp453.admin.role", session.user.role); } catch {}
+      }
       const userRole = session.user.role;
       setLoginMode("real");
       setState("success");
@@ -61,7 +68,7 @@ export default function Page() {
     // Mode simulasi Fase 1.
     await new Promise((r) => setTimeout(r, 1000));
     if (account.trim().toLowerCase() === "salah") { setState("error"); setError("Kredensial salah: ID/Username/Email atau kata sandi tidak cocok."); return; }
-    try { window.localStorage.setItem("smp453.admin.role", role); } catch {}
+    try { window.localStorage.setItem("smp453.admin.role", SIMULATED_DEFAULT_ROLE); } catch {}
     setLoginMode("simulated");
     setState("success");
     setTimeout(() => router.push("/admin"), 700);
@@ -101,7 +108,6 @@ export default function Page() {
               {/* Tanpa kontrol 2FA/captcha palsu: status keamanan yang sebenarnya dicantumkan apa adanya. */}
               <p className="rounded-lg bg-cream p-2.5 text-xs text-muted-foreground">Verifikasi dua langkah (2FA) Super Administrator diatur di Pengaturan Website dan berlaku otomatis setelah diaktifkan. CAPTCHA produksi (Cloudflare Turnstile) belum aktif pada deployment ini.</p>
 
-              <label className="grid gap-1.5 text-sm"><span className="font-medium text-navy-deep">Peran</span><select value={role} onChange={(e) => setRole(e.target.value as typeof role)} className="rounded-lg border px-3 py-2"><option value="administrator">Super Administrator</option><option value="admin_pengelola">Admin</option><option value="kepala_sekolah">Kepala Sekolah</option></select></label>
 
               {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
               

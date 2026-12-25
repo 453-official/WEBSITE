@@ -13,16 +13,25 @@ import { TurnstileWidget, turnstileEnabled } from "@/components/school/turnstile
 
 type PortalApp = { name: string; description: string; status: "terhubung" | "segera"; url?: string };
 
-// Halaman login utama hanya menawarkan peran pintu masuk portal.
-// Kepala Sekolah, Wali Kelas, dan Admin dimasuki setelah login sebagai guru/tenaga
-// kependidikan melalui dashboard bersama (beralaih kategori), bukan dari daftar ini.
-const LOGIN_ROLE_IDS: UserRole[] = ["administrator", "guru", "siswa"];
-
 // Aplikasi yang terhubung pada satu portal. Nama aplikasi resmi diisi administrator (Fase 2).
 const PORTAL_APPS: PortalApp[] = [
   { name: `${SITE.shortName} — Website & CMS`, description: "Situs resmi & dashboard sekolah", status: "terhubung" },
   { name: "SiKANDA 45-3", description: "Sistem Informasi Kerja, Administrasi & Absensi", status: "terhubung", url: "https://453-official.github.io/SiKANDA-45-3/" },
 ];
+
+/**
+ * Simpan peran admin ke localStorage hanya bila peran tersebut memang admin.
+ * Di mode nyata peran berasal dari profil server (session.user.role) —
+ * pemilihan peran tidak pernah dibuat di browser.
+ */
+const rememberAdminRole = (role: string) => {
+  if (role === "administrator" || role === "admin_pengelola") {
+    try { window.localStorage.setItem("smp453.admin.role", role); } catch {}
+  }
+};
+
+/** Mode simulasi (tanpa backend) tidak ada peran dari server; tetap dipakai peran default. */
+const SIMULATED_DEFAULT_ROLE: UserRole = "siswa";
 
 export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; ssoEnabled?: boolean } = {}) {
   const portalApps: PortalApp[] = apps && apps.length ? apps : PORTAL_APPS;
@@ -35,7 +44,6 @@ export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; s
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
-  const [role, setRole] = useState<UserRole>("siswa");
   const [state, setState] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [error, setError] = useState<string | null>(null);
@@ -83,9 +91,7 @@ export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; s
         setCanSimulate(true);
         return;
       }
-      if (role === "administrator" || role === "admin_pengelola") {
-        try { window.localStorage.setItem("smp453.admin.role", session.user.role === "admin_pengelola" ? "admin_pengelola" : "administrator"); } catch {}
-      }
+      rememberAdminRole(userRole);
       setLoginMode("real");
       setState("success");
       // Kategori guru/tenaga kependidikan dimasuki dari dashboard bersama guru:
@@ -129,8 +135,8 @@ export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; s
     await new Promise((r) => setTimeout(r, 900));
     setLoginMode("simulated");
     setState("success");
-    const landing = USER_ROLES.find((r) => r.id === role)?.landing ?? "/siswa/dashboard";
-    try { window.localStorage.setItem("smp453.admin.role", role === "admin_pengelola" ? "admin_pengelola" : "administrator"); } catch {}
+    const landing = USER_ROLES.find((r) => r.id === SIMULATED_DEFAULT_ROLE)?.landing ?? "/siswa/dashboard";
+    rememberAdminRole(SIMULATED_DEFAULT_ROLE);
     setTimeout(() => { if (nextPath) { window.location.assign(nextPath); } else { router.push(landing); } }, 800);
   };
 
@@ -241,9 +247,7 @@ export function PortalLogin({ apps, ssoEnabled = true }: { apps?: PortalApp[]; s
                   {errors.password && <span className="text-xs text-red-600" role="alert">{errors.password}</span>}
                 </label>
 
-                <label className="grid gap-1.5 text-sm"><span className="font-medium text-navy-deep">Peran Anda <span className="text-xs font-normal text-muted-foreground">(satu portal; kategori Anda ditentukan server)</span></span>
-                  <select value={role} onChange={(e) => setRole(e.target.value as UserRole)} className="rounded-lg border bg-white px-3 py-2.5">{USER_ROLES.filter((r) => LOGIN_ROLE_IDS.includes(r.id)).map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select></label>
-                <p className="-mt-1 text-xs text-muted-foreground">{USER_ROLES.find((r) => r.id === role)?.description}</p>
+                <p className="-mt-1 text-xs text-muted-foreground">Peran dan kategori akun ditentukan oleh server setelah login.</p>
 
                 <div className="flex items-center justify-between gap-3">
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-royal" /> Ingat saya</label>
