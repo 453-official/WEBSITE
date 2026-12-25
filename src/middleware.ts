@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "@/lib/supabase/env";
 import { isAdminPengelolaPath } from "@/types/roles";
+import { findPageAccessEntry, resolveEffectiveVisibility, sanitizePageAccessSettings, type PageVisibility } from "@/lib/access-registry";
 
 /**
  * Guard server-side (aktif hanya bila:
@@ -27,20 +28,33 @@ const PROTECTED: { prefix: string; login: string; roles: string[] }[] = [
  * dialihkan (rewrite) ke /maintenance; area admin/login/API dikecualikan dan
  * Super Administrator tetap dapat melihat situs penuh. Hasil dicek per 30 detik.
  */
-let maintenanceCache: { at: number; value: boolean } | null = null;
-async function isMaintenanceOn(): Promise<boolean> {
+interface SiteAccessCache { at: number; maintenance: boolean; overrides: Record<string, PageVisibility> }
+let siteAccessCache: SiteAccessCache | null = null;
+
+/**
+ * Baca mode pemeliharaan + override visibilitas halaman (site_settings.data)
+ * dalam satu query yang di-cache 30 detik. Override hanya untuk entri
+ * registry yang memang boleh diubah; nilai lain dibuang oleh sanitizer.
+ */
+async function getSiteAccess(): Promise<{ maintenance: boolean; overrides: Record<string, PageVisibility> }> {
   const now = Date.now();
-  if (maintenanceCache && now - maintenanceCache.at < 30_000) return maintenanceCache.value;
+  if (siteAccessCache && now - siteAccessCache.at < 30_000) {
+    return { maintenance: siteAccessCache.maintenance, overrides: siteAccessCache.overrides };
+  }
   try {
     const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, { cookies: { getAll: () => [], setAll: () => {} } });
-    const { data, error } = await sb.from("site_settings").select("maintenance_mode").limit(1);
-    const value = !error && Boolean(((data ?? [])[0] as { maintenance_mode?: boolean } | undefined)?.maintenance_mode);
-    maintenanceCache = { at: now, value };
-    return value;
+    const { data, error } = await sb.from("site_settings").select("maintenance_mode,data").limit(1);
+    if (error) return siteAccessCache ? { maintenance: siteAccessCache.maintenance, overrides: siteAccessCache.overrides } : { maintenance: false, overrides: {} };
+    const row = ((data ?? [])[0] ?? null) as { maintenance_mode?: boolean; data?: Record<string, unknown> } | null;
+    const overrides = sanitizePageAccessSettings({ overrides: row?.data?.pageAccessOverrides }).overrides;
+    const value = { at: now, maintenance: Boolean(row?.maintenance_mode), overrides };
+    siteAccessCache = value;
+    return { maintenance: value.maintenance, overrides: value.overrides };
   } catch {
-    return maintenanceCache?.value ?? false;
+    return siteAccessCache ? { maintenance: siteAccessCache.maintenance, overrides: siteAccessCache.overrides } : { maintenance: false, overrides: {} };
   }
 }
+
 
 async function isSuperAdminRequest(req: NextRequest): Promise<boolean> {
   try {
@@ -69,8 +83,26 @@ export async function middleware(req: NextRequest) {
       pathname.startsWith("/maintenance") ||
       pathname.startsWith("/_next/") ||
       /\.[a-z0-9]+$/i.test(pathname);
-    if (!exempt && (await isMaintenanceOn()) && !(await isSuperAdminRequest(req))) {
-      return NextResponse.rewrite(new URL("/maintenance", req.url));
+    if (!exempt) {
+      const siteAccess = await getSiteAccess();
+      if (siteAccess.maintenance && !(await isSuperAdminRequest(req))) {
+        return NextResponse.rewrite(new URL("/maintenance", req.url));
+      }
+      // Override Super Administrator: halaman yang secara default publik dapat
+      // dijadikan privat per rute tanpa mengubah kode. Halaman privat bawaan
+      // tidak pernah dapat dipublikasikan lewat override (sanitizer + registry).
+      const entry = findPageAccessEntry(pathname);
+      if (entry?.visibility === "public" && resolveEffectiveVisibility(pathname, siteAccess.overrides) === "private") {
+        const gateSb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          cookies: { getAll: () => req.cookies.getAll(), setAll: () => {} },
+        });
+        const { data: { user } } = await gateSb.auth.getUser();
+        const loginUrl = new URL("/login", req.url);
+        loginUrl.searchParams.set("next", `${pathname}${req.nextUrl.search}`);
+        if (!user) return NextResponse.redirect(loginUrl);
+        const { data: profile } = await gateSb.from("profiles").select("active").eq("id", user.id).maybeSingle();
+        if ((profile as { active?: boolean } | null)?.active === false) return NextResponse.redirect(loginUrl);
+      }
     }
   }
 

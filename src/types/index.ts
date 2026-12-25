@@ -119,6 +119,8 @@ export type AnnouncementType =
 
 export interface Announcement extends BaseContent {
   title: string;
+  visibility?: "public" | "private";
+  audience?: "semua" | "guru" | "siswa" | "internal";
   type: AnnouncementType | string;
   content: string;
   priority: boolean; // fitur pengumuman prioritas
@@ -224,6 +226,7 @@ export interface CalendarEvent {
   date: string; // ISO date
   endDate?: string;
   category: string;
+  visibility?: "public" | "private";
   description?: string;
   color?: string;
 }

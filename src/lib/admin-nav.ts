@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard, School, MessageSquareQuote, Newspaper, Image, Video, Layers, Trophy, Megaphone, Building2,
-  GraduationCap, Users, BarChart3, CalendarDays, Clock, ClipboardList, ClipboardCheck, Mail, CalendarRange, LayoutGrid, Backpack, RefreshCw, Share2, Menu, Settings2, Search, SlidersHorizontal, Upload, UserCheck, UserCog, Network, Tags, Link2, Globe2, Database,
+  GraduationCap, Users, BarChart3, CalendarDays, Clock, ClipboardList, ClipboardCheck, Mail, CalendarRange, LayoutGrid, Backpack, RefreshCw, Share2, Menu, Settings2, Search, SlidersHorizontal, Upload, UserCheck, UserCog, Network, Tags, Link2, Globe2, Database, ShieldCheck,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -36,7 +36,7 @@ export const SUPER_ADMIN_NAV_GROUPS: { label: string; hrefs: string[] }[] = [
   {
     label: "Sistem & Website",
     hrefs: [
-      "/admin/aplikasi-terhubung", "/admin/menu", "/admin/homepage", "/admin/seo",
+      "/admin/aplikasi-terhubung", "/admin/akses-halaman", "/admin/menu", "/admin/homepage", "/admin/seo",
       "/admin/pengaturan", "/admin/pengguna", "/admin/verifikasi-akun", "/admin/kategori-akun",
       "/admin/impor-data",
     ],
@@ -79,6 +79,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Pesan kontak", href: "/admin/pesan", icon: Mail },
   { label: "Media sosial", href: "/admin/media-sosial", icon: Share2 },
   { label: "Aplikasi Terhubung (SSO)", href: "/admin/aplikasi-terhubung", icon: Globe2 },
+  { label: "Akses halaman publik/privat", href: "/admin/akses-halaman", icon: ShieldCheck },
   { label: "Menu navigasi", href: "/admin/menu", icon: Menu },
   { label: "Pengaturan homepage", href: "/admin/homepage", icon: SlidersHorizontal },
   { label: "Pengaturan SEO", href: "/admin/seo", icon: Search },

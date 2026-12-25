@@ -10,7 +10,7 @@ import { calendarAdapter, type CalendarRow } from "@/lib/services/content-adapte
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { CalendarEvent } from "@/types";
 
-const EMPTY: CalendarRow = { id: "", title: "", date: "", category: "", description: "", color: "#1e4fd6" };
+const EMPTY: CalendarRow = { id: "", title: "", date: "", category: "", visibility: "public", description: "", color: "#1e4fd6" };
 
 export default function Page() {
   const configured = isSupabaseConfigured();
@@ -30,5 +30,5 @@ export default function Page() {
     <AdminCrud<CalendarRow & Record<string, unknown>> config={{ storageKey: "admin.kalender", seed: MOCK_EVENTS as (CalendarRow & Record<string, unknown>)[], titleField: "title", addLabel: "Kegiatan", newItem: () => ({ ...EMPTY }), searchKeys: ["title", "category"],
       adapter: configured ? (calendarAdapter as unknown as import("@/components/admin/admin-kit").CrudAdapter<CalendarRow & Record<string, unknown>>) : undefined,
       columns: [{ key: "title", label: "Kegiatan" }, { key: "date", label: "Tanggal" }, { key: "category", label: "Kategori" }],
-      fields: [{ key: "title", label: "Judul", required: true }, { key: "date", label: "Tanggal", type: "date", required: true }, { key: "endDate", label: "Tanggal selesai", type: "date" }, { key: "category", label: "Kategori" }, { key: "description", label: "Deskripsi", type: "textarea" }, { key: "color", label: "Warna (hex)", placeholder: "#1e4fd6" }] }} /></>);
+      fields: [{ key: "title", label: "Judul", required: true }, { key: "date", label: "Tanggal", type: "date", required: true }, { key: "endDate", label: "Tanggal selesai", type: "date" }, { key: "category", label: "Kategori" }, { key: "visibility", label: "Visibilitas (public=publik, private=internal)", type: "select", options: ["public", "private"] }, { key: "description", label: "Deskripsi", type: "textarea" }, { key: "color", label: "Warna (hex)", placeholder: "#1e4fd6" }] }} /></>);
 }

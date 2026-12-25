@@ -5,6 +5,7 @@ import { NAV_ITEMS, SITE } from "@/lib/site";
 import { MOCK_PROGRAMS } from "@/lib/data/content";
 import type { NavItem, SchoolProgram, SocialPlatformInfo, SocialPost } from "@/types";
 import { isVideoMediaUrl, STORY_TTL_MS, type StoryItem } from "@/lib/stories";
+import { sanitizePageAccessSettings, type PageVisibility } from "@/lib/access-registry";
 
 type Row = Record<string, unknown>;
 const str = (v: unknown): string => (typeof v === "string" ? v : v == null ? "" : String(v));
@@ -360,6 +361,22 @@ const getMaintenanceModeImpl = async function getMaintenanceMode(): Promise<bool
 }
 
 export const getMaintenanceMode = cache(getMaintenanceModeImpl);
+
+/** Override visibilitas halaman dari Super Administrator (site_settings.data.pageAccessOverrides). */
+const getPageAccessOverridesImpl = async function getPageAccessOverrides(): Promise<Record<string, PageVisibility>> {
+  const sb = anonClient();
+  if (!sb) return {};
+  try {
+    const { data, error } = await sb.from("site_settings").select("data").limit(1);
+    if (error) return {};
+    const row = ((data ?? [])[0] as Row | undefined)?.data as Record<string, unknown> | undefined;
+    return sanitizePageAccessSettings({ overrides: row?.pageAccessOverrides }).overrides;
+  } catch {
+    return {};
+  }
+};
+
+export const getPageAccessOverrides = cache(getPageAccessOverridesImpl);
 
 
 /** Cerita beranda aktif: type="story" yang terbit dalam 1×24 jam terakhir. */

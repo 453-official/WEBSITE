@@ -17,11 +17,28 @@ export async function GET(req: Request) {
   if (clean.length < 2) return NextResponse.json({ results: empty });
   const like = `%${clean}%`;
 
-  const [news, ann, programs, calendar, albums, achievements, facilities] = await Promise.all([
+  const isPrivateVisibility = (v: unknown) => ["private", "privat", "internal"].includes(String(v ?? "").trim().toLowerCase());
+
+  const queryAnnouncements = async () => {
+    const first = await sb.from("announcements").select("id,title,type,visibility,audience").eq("status", "published").ilike("title", like).limit(10);
+    const rows = first.error
+      ? (await sb.from("announcements").select("id,title,type").eq("status", "published").ilike("title", like).limit(10)).data ?? []
+      : first.data ?? [];
+    return rows.filter((r) => !isPrivateVisibility((r as Record<string, unknown>).visibility));
+  };
+  const queryCalendar = async () => {
+    const first = await sb.from("calendar_events").select("id,title,date,category,visibility").ilike("title", like).order("date", { ascending: true }).limit(10);
+    const rows = first.error
+      ? (await sb.from("calendar_events").select("id,title,date,category").ilike("title", like).order("date", { ascending: true }).limit(10)).data ?? []
+      : first.data ?? [];
+    return rows.filter((r) => !isPrivateVisibility((r as Record<string, unknown>).visibility));
+  };
+
+  const [news, annData, programs, calendarData, albums, achievements, facilities] = await Promise.all([
     sb.from("news").select("slug,title,category").eq("status", "published").or(`title.ilike.${like},summary.ilike.${like}`).limit(10),
-    sb.from("announcements").select("id,title,type").eq("status", "published").ilike("title", like).limit(10),
+    queryAnnouncements(),
     sb.from("programs").select("slug,title,category").eq("status", "published").ilike("title", like).limit(10),
-    sb.from("calendar_events").select("id,title,date,category").ilike("title", like).order("date", { ascending: true }).limit(10),
+    queryCalendar(),
     sb.from("gallery_albums").select("slug,title,category").eq("status", "published").ilike("title", like).limit(10),
     sb.from("achievements").select("slug,title,category").eq("status", "published").ilike("title", like).limit(10),
     sb.from("facilities").select("id,name,category").eq("status", "published").ilike("name", like).limit(10),
@@ -30,9 +47,9 @@ export async function GET(req: Request) {
   return NextResponse.json({
     results: {
       news: news.data ?? [],
-      announcements: ann.data ?? [],
+      announcements: annData,
       programs: programs.data ?? [],
-      calendar: calendar.data ?? [],
+      calendar: calendarData,
       albums: albums.data ?? [],
       achievements: achievements.data ?? [],
       facilities: facilities.data ?? [],

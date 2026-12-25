@@ -16,6 +16,14 @@ const dateOnly = (v: unknown): string => (typeof v === "string" && v ? v.slice(0
 const statusOf = (v: unknown): ContentStatus =>
   v === "draft" || v === "scheduled" || v === "archived" || v === "published" ? v : "draft";
 
+export const normalizeVisibility = (v: unknown): "public" | "private" =>
+  ["private", "privat", "internal"].includes(String(v ?? "").trim().toLowerCase()) ? "private" : "public";
+
+export const normalizeAudience = (v: unknown): "semua" | "guru" | "siswa" | "internal" =>
+  ["guru", "siswa", "internal"].includes(String(v ?? "").trim().toLowerCase())
+    ? (String(v).trim().toLowerCase() as "guru" | "siswa" | "internal")
+    : "semua";
+
 const slugify = (s: string): string =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 80);
 
@@ -41,15 +49,23 @@ function makeAdapter<T extends { id: string }>(
     async save(item) {
       const sb = client();
       const row = toRow(item);
-      if (isUuid(item.id)) {
-        const { data, error } = await sb.from(table).update(row).eq("id", item.id).select("*").maybeSingle();
-        if (error) throw new Error(error.message);
-        if (!data) throw new Error("Data tidak ditemukan atau Anda tidak berwenang mengubahnya.");
-        return fromRow(data as Row);
+      const needsVisibilityColumns = row.visibility === "private" || (typeof row.audience === "string" && row.audience !== "semua");
+      const run = async (payload: Row) => isUuid(item.id)
+        ? sb.from(table).update(payload).eq("id", item.id).select("*").maybeSingle()
+        : sb.from(table).insert(payload).select("*").single();
+      let result = await run(row);
+      if (result.error && /visibility|audience/.test(result.error.message)) {
+        if (needsVisibilityColumns) {
+          throw new Error("Kolom visibilitas/audiens belum ada di database. Jalankan migrasi 0032 di Supabase SQL Editor, lalu simpan kembali sebagai privat.");
+        }
+        const fallback: Row = { ...row };
+        delete fallback.visibility;
+        delete fallback.audience;
+        result = await run(fallback);
       }
-      const { data, error } = await sb.from(table).insert(row).select("*").single();
-      if (error) throw new Error(error.message);
-      return fromRow(data as Row);
+      if (result.error) throw new Error(result.error.message);
+      if (!result.data) throw new Error("Data tidak ditemukan atau Anda tidak berwenang mengubahnya.");
+      return fromRow(result.data as Row);
     },
     async remove(id) {
       if (!isUuid(id)) return;
@@ -69,6 +85,8 @@ function makeAdapter<T extends { id: string }>(
 const announcementFromRow = (r: Row): Announcement => ({
   id: str(r.id),
   title: str(r.title),
+  visibility: normalizeVisibility(r.visibility),
+  audience: normalizeAudience(r.audience),
   type: str(r.type) || "Pengumuman Umum",
   content: str(r.content),
   priority: bool(r.priority),
@@ -82,6 +100,8 @@ const announcementFromRow = (r: Row): Announcement => ({
 
 const announcementToRow = (a: Announcement): Row => ({
   title: a.title,
+  visibility: normalizeVisibility(a.visibility),
+  audience: normalizeAudience(a.audience),
   type: a.type,
   content: a.content,
   priority: Boolean(a.priority),
@@ -222,6 +242,7 @@ const calendarFromRow = (r: Row): CalendarRow => ({
   date: dateOnly(r.date),
   endDate: dateOnly(r.end_date) || undefined,
   category: str(r.category),
+  visibility: normalizeVisibility(r.visibility),
   description: str(r.description) || undefined,
   color: str(r.color) || undefined,
 });
@@ -231,6 +252,7 @@ const calendarToRow = (e: CalendarRow): Row => ({
   date: e.date || null,
   end_date: e.endDate || null,
   category: e.category || null,
+  visibility: normalizeVisibility(e.visibility),
   description: e.description || null,
   color: e.color || null,
 });

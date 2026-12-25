@@ -49,7 +49,13 @@ export default function Page() {
       const { maintenanceMode, ...rest } = f;
       const noticeCore = { enabled: f.globalNotice.enabled, title: f.globalNotice.title, body: f.globalNotice.body };
       const noticeChanged = JSON.stringify(noticeCore) !== JSON.stringify({ enabled: (() => { try { return JSON.parse(noticeSnapshotRef.current || "{}").enabled ?? false; } catch { return false; } })(), title: (() => { try { return JSON.parse(noticeSnapshotRef.current || "{}").title ?? ""; } catch { return ""; } })(), body: (() => { try { return JSON.parse(noticeSnapshotRef.current || "{}").body ?? ""; } catch { return ""; } })() });
-      const data = { ...rest, globalNotice: noticeChanged ? { ...noticeCore, updatedAt: new Date().toISOString() } : f.globalNotice };
+      // Jaga perubahan panel visibilitas halaman yang mungkin terjadi setelah
+      // form ini dimuat: baca kunci akses terbaru dan pertahankan apa adanya.
+      const latestAccess = await getJsonSetting<{ pageAccessOverrides?: unknown; pageAccessHistory?: unknown }>("site_settings").catch(() => ({ data: {} as { pageAccessOverrides?: unknown; pageAccessHistory?: unknown } }));
+      const preservedAccess: Record<string, unknown> = {};
+      if (latestAccess.data.pageAccessOverrides !== undefined) preservedAccess.pageAccessOverrides = latestAccess.data.pageAccessOverrides;
+      if (latestAccess.data.pageAccessHistory !== undefined) preservedAccess.pageAccessHistory = latestAccess.data.pageAccessHistory;
+      const data = { ...rest, ...preservedAccess, globalNotice: noticeChanged ? { ...noticeCore, updatedAt: new Date().toISOString() } : f.globalNotice };
       await saveJsonSetting("site_settings", data, { id, maintenanceMode });
       if (noticeChanged) {
         setF((x) => ({ ...x, globalNotice: { ...noticeCore, updatedAt: data.globalNotice.updatedAt } }));
