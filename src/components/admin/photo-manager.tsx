@@ -49,6 +49,7 @@ export function PhotoManager() {
   const [photos, setPhotos] = useState<GalleryPhoto[]>(() => (configured ? [] : collection.list().sort((a, b) => a.order - b.order)));
   const [loading, setLoading] = useState(configured);
   const [busy, setBusy] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<{ key: string; file: File; name: string; url: string; caption: string; category: string; parentCategory: string; error?: string }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -94,11 +95,26 @@ export function PhotoManager() {
     })().finally(() => setLoading(false));
   }, [configured]);
 
-  const onFiles = (files: FileList | null) => {
-    if (!files) return;
+  // Pratinjau dibuat dari thumbnail kecil (maks 480px) berurutan agar memilih
+  // banyak foto besar di HP tidak memuat semua foto resolusi penuh ke memori.
+  // Berkas asli tetap disimpan untuk unggahan; thumbnail hanya untuk tampil.
+  const onFiles = async (files: FileList | null) => {
+    if (!files?.length) return;
+    const list = Array.from(files);
     const defaultMain = taxonomy[0]?.main ?? "";
-    const next = Array.from(files).map((f, i) => ({ key: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}`, file: f, name: f.name, url: URL.createObjectURL(f), caption: f.name.replace(/\.[^.]+$/, ""), category: getGallerySubCategories(defaultMain, taxonomy)[0] ?? "", parentCategory: defaultMain }));
-    setPending((p) => [...p, ...next]);
+    const sub = getGallerySubCategories(defaultMain, taxonomy)[0] ?? "";
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i];
+      let url: string;
+      try {
+        const thumb = await compressImage(f, { maxDimension: 480, quality: 0.72 });
+        url = URL.createObjectURL(thumb);
+      } catch {
+        url = URL.createObjectURL(f);
+      }
+      const item = { key: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}`, file: f, name: f.name, url, caption: f.name.replace(/\.[^.]+$/, ""), category: sub, parentCategory: defaultMain };
+      setPending((p) => [...p, item]);
+    }
   };
 
   const commitPending = async () => {
@@ -121,7 +137,10 @@ export function PhotoManager() {
       // dan tidak menggagalkan berkas berikutnya — cara lama memakai satu
       // try/catch untuk seluruh loop, jadi satu kegagalan membatalkan semua
       // sisanya dan retry mengunggah ulang yang sebenarnya sudah berhasil.
+      let settledCount = 0;
       for (const p of batch) {
+        settledCount += 1;
+        setUploadProgress(`Mengunggah ${settledCount}/${batch.length}: ${p.name}`);
         let uploadedPath: string | null = null;
         try {
           const uploadFile = await compressImage(p.file);
@@ -159,7 +178,7 @@ export function PhotoManager() {
           failureByKey.set(p.key, e instanceof Error ? e.message : "Gagal mengunggah foto.");
         }
       }
-    } finally { setBusy(false); }
+    } finally { setBusy(false); setUploadProgress(null); }
     if (succeededKeys.size) {
       batch.filter((p) => succeededKeys.has(p.key)).forEach((p) => URL.revokeObjectURL(p.url));
       setPending((prev) => prev.filter((p) => !succeededKeys.has(p.key)).map((p) => (failureByKey.has(p.key) ? { ...p, error: failureByKey.get(p.key) } : p)));
@@ -290,12 +309,12 @@ export function PhotoManager() {
       <div
         className="rounded-2xl border-2 border-dashed border-royal/30 bg-white p-6 text-center transition-colors hover:border-royal/60"
         onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => { e.preventDefault(); onFiles(e.dataTransfer.files); }}
+        onDrop={(e) => { e.preventDefault(); void onFiles(e.dataTransfer.files); }}
       >
         <ImagePlus className="mx-auto h-8 w-8 text-royal" aria-hidden />
         <p className="mt-2 font-semibold text-navy-deep">Upload foto tunggal atau banyak sekaligus</p>
         <p className="mt-1 text-sm text-muted-foreground">{configured ? "Foto disimpan ke Supabase Storage (otomatis diperkecil maks. 1920px). Seret & letakkan file di sini, atau pilih dari HP/komputer. Tambahkan sebagai Draft lalu terbitkan." : "Mode simulasi lokal."}</p>
-        <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
+        <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }} />
         <input ref={replaceRef} type="file" accept="image/*" className="hidden" onChange={(e) => { void replacePhoto(e.target.files?.[0]); e.target.value = ""; }} />
         <Button className="mt-4" onClick={() => fileRef.current?.click()} disabled={busy}><Upload className="h-4 w-4" /> Pilih Foto</Button>
       </div>
@@ -357,7 +376,7 @@ export function PhotoManager() {
               </div>
             ))}
           </div>
-          <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => { pending.forEach((x) => URL.revokeObjectURL(x.url)); setPending([]); }} disabled={busy}>Batal</Button><Button onClick={() => void commitPending()} disabled={busy}>{busy ? "Mengunggah…" : "Tambahkan ke galeri"}</Button></div>
+          <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => { pending.forEach((x) => URL.revokeObjectURL(x.url)); setPending([]); }} disabled={busy}>Batal</Button><Button onClick={() => void commitPending()} disabled={busy}>{busy ? (uploadProgress ?? "Mengunggah…") : "Tambahkan ke galeri"}</Button></div>
           <p className="mt-2 text-xs text-muted-foreground">Foto ditambahkan sebagai Draft; terbitkan setelah diperiksa.</p>
         </div>
       )}

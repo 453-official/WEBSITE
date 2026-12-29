@@ -107,7 +107,7 @@ export async function uploadMediaFile(file: File, folder: string): Promise<Uploa
 
   // Gambar dikompresi dulu, BARU diperiksa ukurannya: foto HP 12 MB yang
   // terkompresi menjadi 1 MB harus lolos, bukan ditolak sebelum dicoba.
-  const uploadFile = isVideo ? file : await compressImage(file);
+  const uploadFile = isVideo ? file : await compressImage(file, { targetBytes: Math.round(9.5 * 1024 * 1024) });
   if (!isVideo && uploadFile.size > 10 * 1024 * 1024) {
     throw new Error(`${file.type.startsWith("image/") ? "Gambar" : "Berkas"} "${file.name}" masih melebihi 10 MB setelah kompresi otomatis (${(uploadFile.size / 1024 / 1024).toFixed(1)} MB). Perkecil foto lalu unggah kembali.`);
   }

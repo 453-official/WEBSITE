@@ -1,4 +1,4 @@
-import type { ContentStatus, NewsArticle } from "@/types";
+import type { ContentImage, ContentStatus, NewsArticle } from "@/types";
 
 /** Baris tabel `public.news` di Supabase (snake_case). */
 export interface NewsRow {
@@ -46,6 +46,50 @@ const normalizeStatus = (v: string | null | undefined): ContentStatus =>
 export const normalizeAuthorName = (v: string): string =>
   v.replace(/\s+/g, " ").trim().replace(/,(?=[A-Za-z])/g, ", ");
 
+
+const SUPPORT_PHOTO_ATTR = "data-support-photo";
+
+const escapeAttr = (v: string): string =>
+  v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escapeText = (v: string): string =>
+  v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const decodeEntities = (v: string): string =>
+  v.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+
+/** Render foto pendukung sebagai figure bertanda khusus di akhir konten. */
+export function renderSupportPhotosHtml(images: ContentImage[]): string {
+  const seen = new Set<string>();
+  const figures: string[] = [];
+  for (const img of images) {
+    const src = String(img?.src ?? "").trim();
+    if (!src || src.startsWith("blob:") || seen.has(src)) continue;
+    seen.add(src);
+    const caption = String(img.caption ?? img.alt ?? "").trim();
+    figures.push(
+      `<figure ${SUPPORT_PHOTO_ATTR}="1"><img src="${escapeAttr(src)}" alt="${escapeAttr(caption)}" />${caption ? `<figcaption>${escapeText(caption)}</figcaption>` : ""}</figure>`,
+    );
+  }
+  return figures.join("");
+}
+
+/** Pisahkan figure foto pendukung dari konten; kembalikan isi bersih + daftar foto. */
+export function extractSupportPhotos(content: string): { content: string; images: ContentImage[] } {
+  const images: ContentImage[] = [];
+  const figureRe = new RegExp(`<figure\\b[^>]*\\b${SUPPORT_PHOTO_ATTR}="1"[^>]*>([\\s\\S]*?)</figure>`, "gi");
+  const cleaned = String(content ?? "").replace(figureRe, (_whole, inner: string) => {
+    const imgTag = inner.match(/<img\b[^>]*>/i)?.[0] ?? "";
+    const src = decodeEntities(imgTag.match(/\bsrc="([^"]*)"/i)?.[1] ?? imgTag.match(/\bsrc='([^']*)'/i)?.[1] ?? "");
+    const alt = decodeEntities(imgTag.match(/\balt="([^"]*)"/i)?.[1] ?? imgTag.match(/\balt='([^']*)'/i)?.[1] ?? "");
+    const captionRaw = inner.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1] ?? "";
+    const caption = decodeEntities(captionRaw.replace(/<[^>]+>/g, "")).trim();
+    if (src) images.push({ src, caption: caption || alt || undefined, alt: alt || caption || undefined });
+    return "";
+  });
+  return { content: cleaned, images };
+}
+
+const stripSupportPhotos = (content: string): string => extractSupportPhotos(content).content;
+
 export function rowToNews(row: NewsRow): NewsArticle {
   return {
     id: row.id,
@@ -55,9 +99,9 @@ export function rowToNews(row: NewsRow): NewsArticle {
     publishedAt: row.published_at ?? "",
     author: normalizeAuthorName(row.author_name ?? ""),
     summary: row.summary ?? "",
-    content: row.content_html ?? "",
+    content: extractSupportPhotos(row.content_html ?? "").content,
     thumbnail: row.thumbnail_url || DEFAULT_NEWS_THUMBNAIL,
-    images: [],
+    images: extractSupportPhotos(row.content_html ?? "").images,
     tags: asTags(row.tags),
     relatedIds: [],
     status: normalizeStatus(row.status),
@@ -79,7 +123,7 @@ export function newsToRow(a: NewsArticle & { id?: string }) {
     author_name: a.author ? normalizeAuthorName(a.author) : null,
     published_at: a.publishedAt || null,
     summary: a.summary || null,
-    content_html: a.content || null,
+    content_html: (stripSupportPhotos(a.content || "") + renderSupportPhotosHtml(a.images ?? [])) || null,
     thumbnail_url: a.thumbnail || null,
     status: a.status,
     tags: a.tags ?? [],
