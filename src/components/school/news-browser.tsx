@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Clock, Search } from "lucide-react";
 import type { NewsArticle } from "@/types";
-import { NEWS_CATEGORIES } from "@/lib/site";
+import { NEWS_CATEGORIES, canonicalNewsCategory } from "@/lib/site";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,14 +19,14 @@ export function NewsBrowser({ articles }: { articles: NewsArticle[] }) {
   const [year, setYear] = useState("Semua");
   const [page, setPage] = useState(1);
 
-  const categories = useMemo(() => ["Semua", ...Array.from(new Set([...NEWS_CATEGORIES, ...articles.map((a) => a.category)]))], [articles]);
+  const categories = useMemo(() => ["Semua", ...Array.from(new Set([...NEWS_CATEGORIES, ...articles.map((a) => canonicalNewsCategory(a.category)).filter(Boolean)]))], [articles]);
   const years = useMemo(() => ["Semua", ...Array.from(new Set(articles.map((a) => new Date(a.publishedAt).getFullYear()).filter((y) => !isNaN(y)))).sort((a, b) => b - a).map(String)], [articles]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return articles.filter((a) => {
       const matchesQ = !q || a.title.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q) || a.author.toLowerCase().includes(q) || a.tags.some((t) => t.toLowerCase().includes(q)) || a.category.toLowerCase().includes(q);
-      const matchesCat = category === "Semua" || a.category === category;
+      const matchesCat = category === "Semua" || canonicalNewsCategory(a.category) === category;
       const matchesYear = year === "Semua" || String(new Date(a.publishedAt).getFullYear()) === year;
       return matchesQ && matchesCat && matchesYear;
     });

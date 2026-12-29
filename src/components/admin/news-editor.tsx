@@ -11,7 +11,7 @@ import { createMockCollection, uid } from "@/lib/services/mock-store";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { isUuid, newsToRow } from "@/lib/data/news-db";
-import { NEWS_CATEGORIES } from "@/lib/site";
+import { NEWS_CATEGORIES, canonicalNewsCategory } from "@/lib/site";
 import { MOCK_NEWS } from "@/lib/data/news";
 import type { ContentStatus, NewsArticle } from "@/types";
 
@@ -65,8 +65,14 @@ export function NewsEditor({ article }: { article?: NewsArticle }) {
   };
 
   const save = async (status?: ContentStatus) => {
+    const category = canonicalNewsCategory(f.category);
+    if (!category) {
+      setError("Kategori wajib diisi. Pilih dari saran atau tulis kategori baru.");
+      return;
+    }
     const next: NewsArticle = {
       ...f,
+      category,
       status: status ?? f.status,
       id: f.id || uid("news"),
       createdAt: f.createdAt || new Date().toISOString(),
@@ -113,7 +119,7 @@ export function NewsEditor({ article }: { article?: NewsArticle }) {
       <div className="grid gap-4">
         <label className="grid gap-1.5 text-sm"><span className="font-medium">Judul *</span><input value={f.title} onChange={(e) => set("title", e.target.value)} required className="rounded-lg border px-3 py-2" /></label>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="grid gap-1.5 text-sm"><span className="font-medium">Kategori</span><select value={f.category} onChange={(e) => set("category", e.target.value)} className="rounded-lg border px-3 py-2">{NEWS_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
+          <label className="grid gap-1.5 text-sm"><span className="font-medium">Kategori *</span><input list="news-category-options" value={f.category} onChange={(e) => set("category", e.target.value)} onBlur={(e) => set("category", canonicalNewsCategory(e.target.value))} className="rounded-lg border px-3 py-2" placeholder="Pilih saran atau tulis kategori baru" aria-label="Kategori berita" /><datalist id="news-category-options">{NEWS_CATEGORIES.map((c) => <option key={c} value={c} />)}{f.category && !NEWS_CATEGORIES.includes(f.category) ? <option value={f.category} /> : null}</datalist><span className="text-xs text-muted-foreground">Pilih dari saran atau tulis kategori kustom baru — kategori baru otomatis muncul pada filter halaman berita.</span></label>
           <label className="grid gap-1.5 text-sm"><span className="font-medium">Slug</span><input value={f.slug} onChange={(e) => set("slug", e.target.value)} className="rounded-lg border px-3 py-2" placeholder="otomatis dari judul" /></label>
           <label className="grid gap-1.5 text-sm"><span className="font-medium">Penulis</span><input value={f.author} onChange={(e) => set("author", e.target.value)} className="rounded-lg border px-3 py-2" /></label>
           <label className="grid gap-1.5 text-sm"><span className="font-medium">Tanggal publikasi</span><input type="date" value={f.publishedAt ? f.publishedAt.slice(0, 10) : ""} onChange={(e) => set("publishedAt", e.target.value)} className="rounded-lg border px-3 py-2" /></label>

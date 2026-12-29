@@ -250,7 +250,28 @@ export const NEWS_CATEGORIES = [
   "PPDB",
   "Pengumuman",
   "Kegiatan Guru",
+  "Inovasi dan Teknologi",
+  "Sosial dan Budaya",
+  "Olahraga",
+  "Seni dan Kreativitas",
+  "Ekstrakurikuler",
+  "Literasi dan Perpustakaan",
+  "Kesehatan dan Lingkungan",
+  "Sarana dan Prasarana",
+  "Kemitraan dan Kerja Sama",
+  "Alumni",
 ];
+
+/**
+ * Samakan kategori bebas dengan kategori bawaan bila hanya berbeda
+ * kapitalisasi/spasi, agar filter publik tidak terduplikasi. Kategori
+ * kustom baru dipertahankan apa adanya (trim + rapatkan spasi).
+ */
+export function canonicalNewsCategory(value: unknown): string {
+  const raw = String(value ?? "").trim().replace(/\s+/g, " ");
+  if (!raw) return "";
+  return NEWS_CATEGORIES.find((c) => c.toLowerCase() === raw.toLowerCase()) ?? raw;
+}
 
 export const ACHIEVEMENT_CATEGORIES = [
   "Prestasi Akademik",
